@@ -255,7 +255,7 @@ def main():
  add(g,'4-dynamic-labels',not missing and len(set(labels))==len(labels) and not re.search(r'(?:表|图)\s*\d+[.-]\d+',tex),dict(objects=len(objects),missing=sorted(missing)))
  rl=re.findall(r'\\label\{ref:(\d+)\}',REFS.read_text('utf8'))
  cited=re.findall(r'\\hyperref\[ref:(\d+)\]\{\[(\d+)\]\}',tex)
- add(g,'5-manual-references',rl==list(map(str,range(1,89))) and tex.count('hyperref[ref:88]')==4 and set(cited)=={(x,x) for x in rl},dict(entries=len(rl),cited=len(set(cited))))
+ add(g,'5-manual-references',rl==list(map(str,range(1,109))) and tex.count('hyperref[ref:88]')==4 and set(cited)=={(x,x) for x in rl},dict(entries=len(rl),cited=len(set(cited))))
  rows,tests=evidence()
  wrong=[]
  for key,values in rows.items():
@@ -327,7 +327,7 @@ def main():
   log=prefix.with_suffix('.log').read_text('utf8',errors='replace')
   aux=prefix.with_suffix('.aux').read_text('utf8',errors='replace')
   numbers=dict(re.findall(r'\\newlabel\{([^}]+)\}\{\{([\d.]+)\}',aux))
-  desired={'tab:4c-cases':'6.17','tab:v4-system-summary':'6.16','tab:v4-pet-held':'6.8','fig:pet-loss':'6.3','fig:v4-routing-comparison':'6.6','tab:v4-split-sizes':'6.2','tab:v4-config':'6.4','tab:v4-pet-ablation':'6.7','fig:v4-pet-ablation':'6.4','tab:v4-eb':'6.14','tab:v4-real-routing':'6.15','tab:v4-summary':'7.1','prop:4-1-anchor':'4.1','prop:4-2-pn-debiased':'4.2'}
+  desired={'tab:v4-split-sizes': '6.2', 'tab:v4-config': '6.4', 'tab:v4-pet-ablation': '6.8', 'tab:v4-pet-held': '6.9', 'tab:v4-eb': '6.15', 'tab:v4-real-routing': '6.16', 'tab:v4-system-summary': '6.17', 'tab:4c-cases': '6.18', 'tab:v4-scale': '6.19', 'tab:v4-summary': '7.1', 'fig:pet-loss': '6.3', 'fig:v4-pet-ablation': '6.4', 'fig:v4-routing-comparison': '6.9', 'prop:4-1-anchor': '4.1', 'prop:4-2-pn-debiased': '4.2'}
   with pymupdf.open(prefix.with_suffix('.pdf')) as doc:
    doc_author=doc.metadata.get('author')
    pages=[pg.get_text() for pg in doc]
