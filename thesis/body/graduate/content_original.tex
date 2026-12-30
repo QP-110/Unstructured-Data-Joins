@@ -1,0 +1,1203 @@
+\chapter{绪论}\label{ux7eeaux8bba}
+
+\section{研究背景与意义}\label{ux7814ux7a76ux80ccux666fux4e0eux610fux4e49}
+
+在多源数据集成、知识图谱构建以及跨模态检索分析中，判断来自不同数据源的非结构化对象是否满足特定语义关联，是一类基础且常见的数据管理问题。实际业务中的数据通常来自不同平台、采集流程与模态渠道，记录之间缺少统一的关联主键，还普遍存在属性缺失、表述歧义、噪声干扰以及细粒度视觉差异等现象。围绕关系型数据与知识图谱的数据集成研究表明，异构模式映射、语义对齐与质量控制直接决定了多源数据融合的效果上限\textsuperscript{\hyperref[ref:1]{[1]}, \hyperref[ref:2]{[2]}, \hyperref[ref:3]{[3]}}，而大规模实体组织与图数据管理研究也进一步说明了高效对象关联机制的基础作用\textsuperscript{\hyperref[ref:4]{[4]}, \hyperref[ref:5]{[5]}}。
+
+传统记录连接（Record Linkage）与实体解析（Entity Resolution）通常依据多属性比对证据，判断两条记录是否指向同一真实实体\textsuperscript{\hyperref[ref:6]{[6]}, \hyperref[ref:7]{[7]}}，并在端到端流程中依次完成数据准备、索引构建、候选生成与成对判别\textsuperscript{\hyperref[ref:8]{[8]}}。近年来，随着大语言模型（LLM）与视觉语言模型（VLM）的发展，基于自然语言谓词的语义连接（Semantic Join）将连接对象从结构化字段扩展到了自由文本和图像等非结构化数据\textsuperscript{\hyperref[ref:9]{[9]}, \hyperref[ref:10]{[10]}, \hyperref[ref:11]{[11]}}。面对左右对象集合 $A$ 与 $B$，全量两两比对的计算复杂度为 $|A|\times|B|$，直接调用大模型逐对推理在时间与费用上都难以接受。因此，现有系统大多采用“候选生成与成对判别”的两阶段思路：上游借助阻塞（Blocking）或向量近邻检索缩小比较范围，下游再由分类器或高成本语义模型完成精细判断\textsuperscript{\hyperref[ref:12]{[12]}, \hyperref[ref:13]{[13]}, \hyperref[ref:14]{[14]}, \hyperref[ref:15]{[15]}, \hyperref[ref:16]{[16]}}。
+
+但在非结构化数据语义连接中，上游候选质量与下游判别决策相互制约。上游一旦漏掉真实匹配，下游再强的模型也无法补救，因此候选生成必须在控制规模的同时尽量提高召回率；而在下游，如果能借助低成本代理模型先过滤掉绝大多数高置信样本，只把真正拿不准的边界候选交给昂贵的大模型复核，就能在不损失可靠性的前提下大幅压缩开销。概率校准与选择性分类为置信度驱动的自动分流提供了方法参考\textsuperscript{\hyperref[ref:17]{[17]}, \hyperref[ref:18]{[18]}, \hyperref[ref:19]{[19]}}，有限样本统计风险控制理论给出了构造非渐近风险上界的工具\textsuperscript{\hyperref[ref:20]{[20]}}，面向昂贵外部函数的数据库查询优化研究则探讨了如何在质量约束下减少冗余调用\textsuperscript{\hyperref[ref:21]{[21]}, \hyperref[ref:22]{[22]}}。将表示空间校准、近邻候选检索与统计风险受控分流结合起来协同设计，既有明确的理论需求，也有直接的工程实用价值。
+
+具体来看，本文的研究意义主要体现在三个方面。首先，在表示校准方面，通过在冻结大型预训练编码器之上引入轻量残差映射，能够缓解通用嵌入空间与特定连接谓词之间的几何错位，在提升候选覆盖率的同时避免未见类别发生表征退化。其次，在系统决策方面，将表示校准、近邻检索、自然分布概率校准与统计风险受控路由串联为统一流程，可以在给出可检验错误风险界的前提下减少高成本大模型复核次数。最后，在实验评估方面，借鉴实体匹配基准规范研究对数据划分与可复现性的要求\textsuperscript{\hyperref[ref:23]{[23]}, \hyperref[ref:24]{[24]}}，本文建立了对象级零重叠的防泄漏评测协议与真实开销记录机制，为文本及视觉语义连接方法的公平对比提供了可靠依据。
+
+\section{国内外研究现状}\label{ux56fdux5185ux5916ux7814ux7a76ux73b0ux72b6}
+
+围绕非结构化数据连接问题，国内外研究主要沿着实体匹配与阻塞、表示学习与近邻检索、语义连接与级联优化三条主线展开。在实体匹配与阻塞方面，方法经历了从早期概率记录连接到基于深度学习与预训练语言模型的学习式阻塞及成对匹配的发展过程，相关综述对实体对齐、候选过滤与端到端工作流进行了较为全面的回顾\textsuperscript{\hyperref[ref:6]{[6]}, \hyperref[ref:25]{[25]}, \hyperref[ref:26]{[26]}}。在表示学习与向量检索方面，对比学习与度量学习（包括图对比学习）常被用于改善嵌入空间的局部结构\textsuperscript{\hyperref[ref:27]{[27]}, \hyperref[ref:28]{[28]}}，而面向高维向量库的近似最近邻（ANN）索引与缓存优化则重点关注大规模检索中的延迟与召回权衡\textsuperscript{\hyperref[ref:29]{[29]}, \hyperref[ref:30]{[30]}, \hyperref[ref:31]{[31]}}。在语义连接与级联优化方面，以 LOTUS 和 Featurized-Decomposition Join 为代表的工作将“轻量代理初筛 + 大模型复核”引入声明式查询执行，明显提高了语义连接的吞吐效率\textsuperscript{\hyperref[ref:9]{[9]}, \hyperref[ref:10]{[10]}}。
+
+不过，现有工作大多分别优化流程中的某一个环节，较少将“表示校准---候选生成---风险分流---大模型复核”作为一个整体来考虑。通用预训练编码器在细粒度视觉或特定领域连接任务中往往存在几何错位，而直接微调又容易破坏原有嵌入流形，导致未见类别性能下降；缺少统计约束的经验级联在极度类不平衡的候选集上容易出现自动接受假发现率失控；此外，不同研究在数据划分隔离与真实外部调用开销计量上也缺少一致规范。关于这几条技术路线的详细回顾与对比分析将在第二章展开。
+
+\section{问题与挑战}\label{ux95eeux9898ux4e0eux6311ux6218}
+
+给定两个非结构化对象集合 $A$ 和 $B$ 及其预训练向量表示，本文关注如何在没有统一连接主键的情况下，准确且高效地找出满足目标语义连接关系的对象对。在整个“编码---检索---分流---复核”流程中，该任务主要面临四方面相互关联的挑战：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{表征几何错位与遗忘风险：} 通用预训练文本与视觉嵌入反映的是宽泛的语义或外观相似性，未必与具体连接谓词一致，容易使困难正例落出近邻范围；而直接进行全量微调又会扰动原有语义空间，造成未见类别表征退化。
+\item
+  \textbf{候选覆盖与压缩预算的权衡：} 阻塞或近邻检索阶段一旦漏掉真实匹配，下游无法挽回。如何在有限的 Top-$k$ 候选规模与大规模近似索引条件下尽可能提高候选召回率，是上游设计的关键难点。
+\item
+  \textbf{极度类不平衡下的统计分流陷阱：} 语义连接候选集中负例占绝大多数，传统的总体假阳性率（FPR）会因负例分母过大而被稀释，据此设定的经验阈值极易导致自动接受集合中的假发现率（FDR）失控。
+\item
+  \textbf{昂贵复核开销与适用边界：} 真实 LLM/VLM 接口的请求延迟、Token 消耗及异常重试代价较高，系统需要在可控质量范围内尽量压低冗余调用，同时明确不同模态和数据分布下的适用条件。
+\end{enumerate}
+
+上述四项挑战在语义连接流水线中的误差传导关系如图~\ref{fig:ch1-challenges} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v3/fig_ch1_challenges.pdf}
+\caption{非结构化数据语义连接中的四重耦合挑战与误差传导链条。}\label{fig:ch1-challenges}
+\end{figure}
+
+针对上述难点，本文主要围绕以下三个研究问题展开：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{RQ1（表征校准与防遗忘泛化）：} 在冻结大型预训练编码器的前提下，如何通过轻量空间校准对齐目标连接谓词、提升候选覆盖率，同时缓解未见类别的表征退化与无标签假负例干扰？
+\item
+  \textbf{RQ2（极度类不平衡下的统计风险受控分流）：} 面对极度类不平衡的候选集，如何避开总体假阳性率的“分母陷阱”与数据依赖阈值偏差，在有限验证样本下为自动接受与自动拒绝决策提供可检验的统计风险保证？
+\item
+  \textbf{RQ3（端到端质量---成本权衡与大规模扩展）：} 在引入真实 LLM/VLM 复核与大规模近似近邻检索的端到端流程中，如何在可控质量边界内减少昂贵接口调用，并明确方法在不同模态与数据规模下的适用边界？
+\end{enumerate}
+
+\section{研究内容与技术路线}\label{ux7814ux7a76ux5185ux5bb9ux4e0eux6280ux672fux8defux7ebf}
+
+针对上述问题，本文开展基于空间校准与统计风险路由的非结构化数据连接方法研究，具体研究内容包括以下三个部分：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{面向几何保真的轻量残差空间校准与候选生成（对应 RQ1）：} 在冻结预训练文本与视觉编码器的基础上，设计末端零初始化的轻量残差校准网络，使模型在训练初始阶段与原始预训练几何结构完全重合。向量级 Anchor 正则按整条向量约束漂移，避免逐元素均方误差随维数增大而减弱。校准向量可直接用于精确检索和 FAISS HNSW 近似检索。
+\item
+  \textbf{自然分布概率校准与统计风险受控的分级路由（对应 RQ2）：} 针对极度类不平衡候选集上的打分失真与阈值过拟合问题，在独立自然候选分布上提取几何与表层匹配特征，训练 GBDT 分类器并配合 Platt 逻辑回归输出校准后验概率。在此基础上，通过固定事前网格上的多重假设检验，提出联合控制自动接受假发现率（FDR）与自动拒绝假阴性率（FNR）的双阈值路由方法（FDR/FNR-LTT）。同时引入左实体簇级经验 Bernstein 风险界与面向在线分布漂移的自适应共形控制分支，实现高置信样本自动决策、模糊样本交由大模型复核的可控分流。
+\item
+  \textbf{防泄漏端到端评估框架与多基准实验验证（对应 RQ3）：} 在形式化建模与系统架构设计的基础上，建立对象与候选对双零重叠的五分片防泄漏评估协议及运行开销记录机制。在涵盖学术文献、对抗语义复述、电商商品目录与细粒度图像匹配的四项端到端基准及 CUB-200-2011\textsuperscript{\hyperref[ref:88]{[88]}} 留类基准上，围绕候选覆盖、留品种未见类泛化、全量真实 LLM/VLM 复核的质量---成本权衡以及大规模 HNSW 索引扩展性开展实验验证，同时分析方法的适用条件与局限。
+\end{enumerate}
+
+本文的整体技术路线遵循“表示编码---空间校准---近邻检索---风险分流---按需复核”的处理顺序。首先通过冻结的预训练文本或视觉编码器提取并缓存对象初始向量；随后在防泄漏数据划分下依次完成残差空间校准器训练、近邻候选生成、自然分布概率校准器拟合以及双阈值风险路由器参数确定；在推理阶段，高置信正负候选由系统直接自动判定，仅将落在不确定区间的少量模糊候选交由可替换的真实大模型接口（Pair-UDF）复核，并同步记录匹配质量与实际计算开销。整体架构按任务瓶颈形成“按场景解耦激活的两级防御体系”：上游空间校准在表征错位场景下抬升候选召回上界、在饱和场景下经零初始化恒等回退保留早停集上的初始召回；下游统计风险路由在高可分场景下大幅节省复核开销、在特征模糊场景下自动收紧阈值或触发安全回退以保障端到端质量。三个研究问题与各章节方法、协议及实验环节的对应关系如图~\ref{fig:ch1-roadmap} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v4/fig_ch1_roadmap.pdf}
+\caption{本文核心研究问题（RQ1--RQ3）与整体技术路线框架。}\label{fig:ch1-roadmap}
+\end{figure}
+
+\section{论文组织结构}\label{ux8bbaux6587ux7ed3ux6784}
+
+本文共分为七章，各章内容安排如下。
+
+第一章为绪论，介绍非结构化数据语义连接的研究背景与意义，概述国内外研究现状与不足，提出本文关注的核心研究问题，并说明主要研究内容、技术路线与章节安排。
+
+第二章为相关工作与研究现状，分别回顾实体匹配与阻塞、表示学习与近邻检索、语义连接与级联成本优化以及概率校准与有限样本统计风险控制四个方向的研究进展，并通过多维对比明确本文的研究定位。
+
+第三章为问题定义与系统总体框架，形式化给出非结构化数据连接的对象集合、语义谓词、候选空间与多目标评价方式，介绍系统的总体架构、设计原则、端到端执行流程及五分片防泄漏评估协议。
+
+第四章为面向几何保真的轻量残差空间校准方法，分析通用预训练嵌入在语义连接中的几何错位与遗忘成因，提出末端零初始化残差校准网络与维度无关向量级 Anchor 正则（并探讨面向含噪负例池的逐负例自适应 PN 去偏扩展），给出理论性质分析并说明校准空间下的候选生成机制。
+
+第五章为自然分布概率校准与统计风险受控的分级路由方法，介绍自然候选分布上的特征构造与概率校准流程，提出固定网格 FDR/FNR-LTT 联合风险控制双阈值路由方法，并进一步讨论左实体簇级相关性风险界、在线漂移自适应分支与可替换 Pair-UDF 复核机制。
+
+第六章为系统实现与综合实验评估，在文本与视觉多基准上依次开展空间校准与留品种消融、统计风险受控路由与在线分布漂移测试、全量真实 LLM/VLM 端到端基线对比、大规模向量索引扩展性以及误差预算与适用边界评估。
+
+第七章为总结与展望，总结全文主要工作并逐项回应三个研究问题，分析当前研究在数据规模与多模态覆盖等方面的不足，并展望后续研究方向。
+
+\chapter{相关工作与研究现状}\label{ux76f8ux5173ux5de5ux4f5cux4e0eux7814ux7a76ux73b0ux72b6}
+
+非结构化数据语义连接涉及实体匹配与阻塞、表示学习与近邻检索、语义连接级联优化以及概率校准与统计风险控制四个研究方向。本章依次回顾这四个方向的代表性工作，分析现有方法在非结构化语义连接场景下的局限，并通过跨路线比较明确本文的研究切入点。
+
+\section{实体匹配与阻塞}\label{ux5b9eux4f53ux5339ux914dux4e0eux963bux585e}
+
+实体匹配（Entity Matching, EM）与实体解析（Entity Resolution, ER）旨在从异构数据源中找出指向同一真实实体的记录对。经典的 Fellegi--Sunter 概率记录连接理论根据多属性比较证据，将候选对划分为匹配、非匹配与待定三类区域，为后来的“高置信自动决策、模糊样本延迟复核”思路奠定了基础\textsuperscript{\hyperref[ref:6]{[6]}}。随着数据规模不断扩大，相关综述对重复记录检测算法和端到端实体解析流程进行了归纳，指出数据异构性、噪声与规模是制约实际系统设计的主要因素\textsuperscript{\hyperref[ref:7]{[7]}, \hyperref[ref:8]{[8]}}。为避免全量两两比对带来的二次方开销，阻塞（Blocking）、过滤与索引成为必不可少的上游环节，用于在尽量不损失召回率的前提下压缩候选规模\textsuperscript{\hyperref[ref:12]{[12]}, \hyperref[ref:13]{[13]}}。由于上游遗漏的真实匹配无法在下游补救，候选覆盖能力与成对分类精度需要分开度量、协同优化。
+
+近年来，深度学习与预训练语言模型推动实体匹配从手工规则转向表示学习与神经判别。相关设计空间分析与综述表明，深度模型既用于最终的成对二分类，也越来越多地用于记录表示学习和自动阻塞\textsuperscript{\hyperref[ref:14]{[14]}, \hyperref[ref:16]{[16]}}。在系统流程层面，Magellan 将数据分析、阻塞、匹配器训练与评估整合为完整工作流，强调实体匹配应作为系统工程而非单个分类模型来构建\textsuperscript{\hyperref[ref:15]{[15]}}。在方法层面，AutoBlock 通过学习保持相似性的向量表示并结合近邻检索自动生成候选\textsuperscript{\hyperref[ref:32]{[32]}}，DIAL 将索引式阻塞器与匹配器纳入主动学习循环，验证了对比学习目标在阻塞阶段的有效性\textsuperscript{\hyperref[ref:33]{[33]}}。在成对判别结构上，DeepER 与 Ditto 分别代表了“分布式表示配合局部敏感哈希阻塞”的双塔路线，以及“序列化记录对后微调预训练 Transformer”的交叉编码路线\textsuperscript{\hyperref[ref:34]{[34]}, \hyperref[ref:35]{[35]}}。
+
+此外，实体匹配基准画像研究指出，数据分布、正负例构造方式以及开发与测试划分协议会直接影响实验结论的可信度\textsuperscript{\hyperref[ref:24]{[24]}}。现有工作大多关注候选子集上的单一分类指标（如 F1），较少在对象零重叠协议下同时考察候选覆盖上限与高成本复核开销。为此，本文在四项核心端到端基准（DBLP-ACM\textsuperscript{\hyperref[ref:36]{[36]}}、PAWS\textsuperscript{\hyperref[ref:37]{[37]}}、Walmart-Amazon\textsuperscript{\hyperref[ref:14]{[14]}}与 Oxford-IIIT Pet\textsuperscript{\hyperref[ref:38]{[38]}}）及细粒度视觉跨数据集基准 CUB-200-2011\textsuperscript{\hyperref[ref:88]{[88]}}上构建对象零重叠的五分片流水线，并在三大文本端到端基准上引入同数据微调的本地交叉编码器（MiniLM Cross-Encoder\textsuperscript{\hyperref[ref:65]{[65]}}）作为强监督本地对照，系统检验轻量空间校准与统计风险受控级联的实际收益与适用边界。
+
+\section{表示学习与近邻检索}\label{ux8868ux793aux5b66ux4e60ux4e0eux8fd1ux90bbux68c0ux7d22}
+
+基于向量表示的近邻检索已成为候选生成的主流方式，语义表示空间的质量直接决定了上游召回上限。基于 Transformer 架构\textsuperscript{\hyperref[ref:39]{[39]}}，BERT 通过双向上下文预训练大幅增强了文本语义建模能力\textsuperscript{\hyperref[ref:40]{[40]}}，Sentence-BERT 则借助孪生网络结构生成适合余弦相似度检索的稠密句向量\textsuperscript{\hyperref[ref:41]{[41]}}。在度量学习与对比学习方面，FaceNet 的三元组损失\textsuperscript{\hyperref[ref:27]{[27]}}与基于 InfoNCE 的对比预测编码\textsuperscript{\hyperref[ref:42]{[42]}}通过拉近正例、推远负例来调整嵌入空间的局部邻域结构\textsuperscript{\hyperref[ref:43]{[43]}, \hyperref[ref:44]{[44]}}。在商品目录匹配与数据集成任务中，SC-Block 将监督对比学习引入阻塞阶段以提升同实体记录的近邻可达性\textsuperscript{\hyperref[ref:45]{[45]}}，Peeters 与 Bizer 区分了对比表示训练与成对分类目标的不同作用\textsuperscript{\hyperref[ref:46]{[46]}}，Sudowoodo 则探索了对比自监督表示在多种数据集成任务上的迁移能力\textsuperscript{\hyperref[ref:47]{[47]}}。
+
+然而，将通用预训练表示直接用于非结构化语义连接时，仍存在两类典型问题。一方面，大规模无标签负例池中常常混有未标注的真实匹配（即假负例），直接采用标准对比学习会产生错误的排斥梯度，把困难正例推远；Chuang 等\textsuperscript{\hyperref[ref:48]{[48]}}提出的去偏对比学习以及 Robinson 等\textsuperscript{\hyperref[ref:49]{[49]}}设计的困难负例重要性采样方法为此提供了直接思路。另一方面，对预训练基础模型直接进行常规微调容易破坏原有语义流形，造成分布外样本或未见类别的表征退化与遗忘（如 WiSE-FT\textsuperscript{\hyperref[ref:50]{[50]}} 和 Kumar 等\textsuperscript{\hyperref[ref:51]{[51]}}的分析所示）。受这些工作启发，本文第四章在冻结通用 BGE\textsuperscript{\hyperref[ref:52]{[52]}}与 CLIP\textsuperscript{\hyperref[ref:53]{[53]}}编码器的基础上，通过末端零初始化残差网络与维度无关向量级 Anchor 正则校准嵌入空间，在提升困难正例召回的同时保护未见类别的原有几何结构，并将逐负例 PN 去偏作为面向高假负例密度场景的可选扩展加以边界分析。
+
+在向量检索与索引方面，密集检索研究表明表示学习需要与负例构造、索引结构及召回评价协同考虑\textsuperscript{\hyperref[ref:54]{[54]}}，而学习式索引则揭示了数据分布与索引结构之间的紧密联系\textsuperscript{\hyperref[ref:55]{[55]}}。针对大规模高维向量库，分层可导航小世界图（HNSW）\textsuperscript{\hyperref[ref:29]{[29]}}、乘积量化（PQ）\textsuperscript{\hyperref[ref:56]{[56]}}、倒排多索引\textsuperscript{\hyperref[ref:57]{[57]}}、索引参数自动配置\textsuperscript{\hyperref[ref:58]{[58]}}以及 FAISS 向量检索库\textsuperscript{\hyperref[ref:59]{[59]}}构成了常用的近似近邻检索方案。为了在实验中将表示质量与索引近似误差区分开来，本文在消融实验阶段先采用精确 Top-$k$ 检索衡量校准表示的净增益，再基于原生 FAISS HNSW 索引单独测试校准空间在大规模向量库上的检索延迟与近邻召回表现。
+
+\section{语义连接与级联成本优化}\label{ux8bedux4e49ux8fdeux63a5ux4e0eux7ea7ux8054ux6210ux672cux4f18ux5316}
+
+随着大语言模型与多模态模型在零样本、少样本数据清洗与实体匹配中表现出较强的语义理解与推理能力\textsuperscript{\hyperref[ref:60]{[60]}}，如何在可控质量下压缩昂贵模型调用开销成为数据库系统研究的热点。在代理级联方向，NoScope 在视频分析中提出了“廉价代理初筛 + 昂贵模型精判”的级联范式\textsuperscript{\hyperref[ref:61]{[61]}}；SUPG 借助重要性抽样（如 Horvitz--Thompson 逆概率估计\textsuperscript{\hyperref[ref:62]{[62]}}）为近似选择查询引入了统计保证\textsuperscript{\hyperref[ref:63]{[63]}}。在声明式语义连接方向，LOTUS 将语义算子融入数据处理流程，并在相对参考算法的质量约束下优化大模型调用\textsuperscript{\hyperref[ref:9]{[9]}}；特征分解连接（Featurized-Decomposition Join, FDJ）通过特征分解降低候选判定开销并讨论了统计保证\textsuperscript{\hyperref[ref:10]{[10]}}；BARGAIN 研究廉价代理与精确判定器（oracle）之间的阈值路由策略\textsuperscript{\hyperref[ref:11]{[11]}}；SemJoin 则根据语义谓词与样例自适应选择执行计划\textsuperscript{\hyperref[ref:64]{[64]}}。除云端大模型外，以 MiniLM\textsuperscript{\hyperref[ref:65]{[65]}} 为代表的蒸馏型交叉编码器在本地低延迟成对判别中表现稳定，适合作为衡量大模型级联性价比的本地强对照。
+
+从数据库查询优化视角来看，昂贵外部函数（UDF）的黑盒特性一直给代价估计与计划选择带来困难。经典关系数据库优化器依托访问路径选择、代价模型与可扩展搜索框架规划执行路径\textsuperscript{\hyperref[ref:66]{[66]}, \hyperref[ref:67]{[67]}}，what-if 索引分析进一步显式建模了索引变化对执行代价的影响\textsuperscript{\hyperref[ref:68]{[68]}}。针对昂贵科学计算与机器学习算子，FunctionGuard 探索了缓存感知的执行计划与结果复用\textsuperscript{\hyperref[ref:21]{[21]}}，动态查询优化利用运行期统计信息自适应调整策略\textsuperscript{\hyperref[ref:22]{[22]}}，MADlib 则指出了数据库内嵌统计学习算子在数据扫描与模型推理间的代价差异\textsuperscript{\hyperref[ref:69]{[69]}}。此外，机器学习系统工程实践表明，隐蔽的数据依赖与监控缺失容易累积难以排查的系统隐患\textsuperscript{\hyperref[ref:70]{[70]}}。借鉴这些系统设计经验，本文将空间校准、候选生成、风险分流、去重复核缓存与开销记录拆分为边界清晰的独立阶段，以便在实验中准确观测端到端质量与实际调用工作量。
+
+\section{概率校准与有限样本统计风险控制}\label{sec:ch2-calibration-risk}
+
+在“代理粗筛 + 大模型复核”的级联流程中，代理模型输出的原始打分往往不具备可靠的概率含义，直接按经验阈值截断很容易在极度类不平衡的候选集上引发大量误报。在概率校准与判别评价方面，梯度提升决策树（GBDT）与 Platt 逻辑回归校准、等渗回归及温度缩放常被用于将原始分数映射为后验概率\textsuperscript{\hyperref[ref:17]{[17]}, \hyperref[ref:71]{[71]}, \hyperref[ref:72]{[72]}, \hyperref[ref:73]{[73]}}。当正例高度稀少时，精确率---召回率（PR）曲线比 ROC 曲线更能直接反映高分区的假阳性膨胀\textsuperscript{\hyperref[ref:74]{[74]}, \hyperref[ref:75]{[75]}, \hyperref[ref:76]{[76]}}；同时，排序指标良好并不意味着概率校准准确\textsuperscript{\hyperref[ref:71]{[71]}, \hyperref[ref:77]{[77]}}。基于恰当评分规则的期望校准误差（ECE）与可靠性曲线适合诊断概率拟合质量\textsuperscript{\hyperref[ref:17]{[17]}, \hyperref[ref:78]{[78]}, \hyperref[ref:79]{[79]}}，但它们属于事后诊断指标，本身无法为自动决策集合提供有限样本统计风险上界\textsuperscript{\hyperref[ref:20]{[20]}}。
+
+选择性分类研究刻画了自动决策覆盖率与选择风险之间的基本权衡\textsuperscript{\hyperref[ref:18]{[18]}, \hyperref[ref:19]{[19]}}。为在有限验证样本下得到非渐近风险保证，Clopper--Pearson 精确二项置信界\textsuperscript{\hyperref[ref:80]{[80]}}常用于比例型错误率的上界估计，Maurer--Pontil 经验 Bernstein 界\textsuperscript{\hyperref[ref:81]{[81]}}则进一步引入样本方差项，可以对组内相关（如同一左实体对应的多个候选对）的簇级有界损失给出较紧的控制。在此基础上，Learn then Test（LTT）\textsuperscript{\hyperref[ref:82]{[82]}} 与共形风险控制（Conformal Risk Control, CRC）\textsuperscript{\hyperref[ref:83]{[83]}}将阈值选择转化为多重假设检验与有限样本风险控制问题；面向在线分布漂移场景，Gibbs 与 Candès 提出了自适应共形推理（ACI）\textsuperscript{\hyperref[ref:84]{[84]}}。本文第五章正是在上述理论基础上，构建了面向极度类不平衡候选集的固定网格 FDR/FNR-LTT 双阈值路由、左实体簇级经验 Bernstein 风险界与在线漂移控制分支。
+
+\section{跨路线比较与本文研究定位}\label{sec:ch2-positioning}
+
+综合上述四个方向的研究可以看出，现有方法大多只针对流程中的单一环节进行优化，在非结构化数据语义连接场景下仍存在三方面不足：（1）通用预训练嵌入在细粒度视觉或特定连接谓词上存在几何错位，而直接微调容易引起未见类别遗忘；（2）缺少统计约束的代理级联在极度类不平衡候选集上受“总体 FPR 分母陷阱”影响，自动接受区假发现率易失控，且候选对级独立假设忽略了同一左实体内部的相关性；（3）不同研究在任务真值、数据划分隔离与真实外部调用开销上缺少一致、可核查的评估框架。
+
+表~\ref{tbl:2-1} 从表示与候选机制、最终判定方式、主要成本单位以及核心特点与适用差异四个维度，对比了典型技术路线与本文方法的异同；图~\ref{fig:ch2-taxonomy} 进一步从实体匹配与阻塞、表示学习与近邻检索、语义连接与级联风险控制三条主线概括了现有工作的局限与本文的研究定位，与第一章提出的三个研究问题（RQ1--RQ3）相呼应。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2100}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}@{}}
+\caption{相关技术路线与本文方法的多维比较}\label{tbl:2-1}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+技术路线
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+表示与候选机制
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+最终判定方式
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+主要成本单位
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核心特点与适用差异
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\multicolumn{5}{c}{表~\ref{tbl:2-1}（续） 相关技术路线与本文方法的多维比较} \\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+技术路线
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+表示与候选机制
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+最终判定方式
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+主要成本单位
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+核心特点与适用差异
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+传统记录连接 & 字符相似度、规则与索引阻塞 & 概率模型或手工规则 & 候选对数、属性比较次数 & 依赖结构化属性与手工规则，难以直接处理非结构化语义 \\
+监督式阻塞 & 对比学习或学习式阻塞器\textsuperscript{\hyperref[ref:45]{[45]}, \hyperref[ref:46]{[46]}} & 移交下游匹配器 & 阻塞器训练与候选规模 & 聚焦候选召回压缩，未耦合下游风险分流与大模型复核 \\
+预训练匹配器 & BERT、孪生或交叉编码器\textsuperscript{\hyperref[ref:40]{[40]}, \hyperref[ref:41]{[41]}} & 成对分类或向量相似度 & 模型推理显存与批处理延迟 & 强监督本地判别精度高，但在跨模态与低资源场景泛化受限 \\
+近似向量检索 & HNSW、PQ、倒排多索引与自动配置\textsuperscript{\hyperref[ref:29]{[29]}, \hyperref[ref:56]{[56]}, \hyperref[ref:57]{[57]}, \hyperref[ref:58]{[58]}} & 近邻召回过滤 & 建图开销、查询延迟、近邻召回 & 解决大规模检索吞吐问题，本身不改变嵌入空间的语义对齐 \\
+代理级联语义连接 & 廉价代理粗筛结合昂贵模型\textsuperscript{\hyperref[ref:9]{[9]}, \hyperref[ref:10]{[10]}, \hyperref[ref:11]{[11]}, \hyperref[ref:64]{[64]}} & 阈值分流与 LLM 复核 & 代理推理与大模型调用量 & 明显削减调用开销，但类不平衡下的自动接受风险控制仍待加强 \\
+本文方法 & 冻结 BGE/CLIP + 零初始化残差 + Anchor（PN 为可选扩展） + FAISS HNSW & 自然分布 Platt 校准 + 固定网格 FDR/FNR-LTT + 簇级风险界 + Pair-UDF & 候选召回、真实 Token/延迟记录与 HNSW 吞吐 & 在对象零重叠五分片协议下协同优化表征覆盖、有限样本风险控制与真实大模型开销 \\
+\end{longtable}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v4/fig_ch2_taxonomy.pdf}
+\caption{相关研究三条技术脉络演进与本文研究定位。}\label{fig:ch2-taxonomy}
+\end{figure}
+
+\section{本章小结}\label{ux672cux7ae0ux5c0fux7ed3}
+
+本章围绕非结构化数据语义连接，回顾了实体匹配与阻塞、表示学习与近邻检索、语义连接与级联成本优化以及概率校准与有限样本统计风险控制四个方向的相关研究。通过梳理现有方法的演进与局限，本文明确了通用嵌入几何错位与遗忘、极度类不平衡下的自动决策风险失控以及评估协议不统一三项关键问题，并通过多维对比确立了后续方法设计的切入点。
+
+\chapter{问题定义与系统总体框架}\label{ux95eeux9898ux5b9aux4e49ux4e0eux7cfbux7edfux603bux4f53ux6846ux67b6}
+
+为了给后续方法设计与实验评估提供统一的数学表述和系统约束，本章从问题建模与系统架构两个层面界定非结构化数据语义连接任务。首先给出形式化任务定义、评价口径与六维质量---工作量多目标表达，随后介绍离线构建与在线执行分离的总体架构、设计原则与模块接口，最后统一全文核心符号、端到端执行流程及五分片零重叠防泄漏数据划分协议。
+
+\section{问题定义与任务建模}\label{ux4efbux52a1ux5b9aux4e49}
+
+\subsection{任务定义与评价口径}
+
+给定左右两个非结构化对象集合 $A=\{a_i\}_{i=1}^{|A|}$ 与 $B=\{b_j\}_{j=1}^{|B|}$，每个对象经预训练编码器映射为同维特征向量 $\phi_A(a_i),\phi_B(b_j)\in\mathbb{R}^D$。令对象对 $(a_i,b_j)\in A\times B$ 满足目标语义连接关系的真实二元标签为 $y_{ij}\in\{0,1\}$，真实连接集合记为 $J^*=\{(a_i,b_j)\in A\times B:y_{ij}=1\}$，系统最终输出的预测连接集合记为 $\hat{J}\subseteq A\times B$。端到端精确率与召回率分别定义为 $\mathrm{Precision}=|\hat{J}\cap J^*|/|\hat{J}|$ 与 $\mathrm{Recall}=|\hat{J}\cap J^*|/|J^*|$，F1 为二者的调和平均。本文关注静态数据快照下的一般多对多语义连接任务，对象对标签直接来自跨文本与视觉模态的四项端到端基准及 CUB-200-2011\textsuperscript{\hyperref[ref:88]{[88]}} 留类基准的真实标注，不额外引入一对一冲突消解或传递闭包假设。
+
+为避免全量两两比较的 $O(|A||B|)$ 二次方复杂度，系统采用“候选生成---概率分流---按需复核”的分阶段执行流程。设进入判定阶段的候选集合为 $C\subseteq A\times B$，定义候选召回率为 $|C\cap J^*|/|J^*|$。由于最终输出满足 $\hat{J}\subseteq C\subseteq A\times B$，候选召回率直接构成了端到端召回率的理论上界：上游漏掉的真实匹配无法在下游挽回，而当候选召回充分时，自动决策误差或复核器误判同样会拉低最终质量。这种将候选覆盖与成对判别分开报告的方式，与阻塞过滤研究中并列汇报候选覆盖和比较规模的做法一致\textsuperscript{\hyperref[ref:12]{[12]}, \hyperref[ref:13]{[13]}}，也符合实体匹配基准对事前固定真值、候选规则和数据划分的要求\textsuperscript{\hyperref[ref:24]{[24]}}。
+
+在复核语义与工作量计量方面，不同任务对应两类去重机制。当连接谓词可以分解为单对象规范化键的等值判定 $g(a_i,b_j)=\mathbb{I}[u(a_i)=u(b_j)]$ 时，系统按对象侧别与唯一标识执行对象级缓存复用；而在更一般的非结构化语义连接中，大语言模型或多模态模型直接对对象对评估语义谓词 $g(a_i,b_j)\in\{0,1\}$，系统先对跨策略的复核候选集取并集，再由共享的成对语义复核函数（Pair-UDF）按唯一候选对执行单次查询并缓存结果。参照昂贵函数查询优化中单独核算外部调用开销的原则\textsuperscript{\hyperref[ref:21]{[21]}, \hyperref[ref:22]{[22]}}，系统在运行中同步记录候选对数量、自动接受与自动拒绝数量、复核候选对数、缓存命中数，以及真实的外部 Pair-UDF 调用次数、Token 消耗与请求延迟。
+
+\subsection{质量与工作量的多目标表达}\label{ux8d28ux91cfux4e0eux5de5ux4f5cux91cfux7684ux591aux76eeux6807ux8868ux8fbe}
+
+非结构化数据语义连接需要在匹配质量、检索算力与大模型调用开销之间做出权衡。为避免将精确率、候选规模与调用次数等异质指标人为加权相加造成失真，本文将任一系统配置 $c$ 的端到端表现表示为六维质量---工作量向量：
+\[
+\mathbf{v}(c) = \big(\mathrm{Prec}(c),\, \mathrm{Rec}(c),\, \mathrm{F1}(c),\, N_{\mathrm{cand}}(c),\, Q(c),\, \mathrm{Cov}_{\mathrm{auto}}(c)\big),
+\]
+其中 $\mathrm{Prec}(c)$、$\mathrm{Rec}(c)$ 与 $\mathrm{F1}(c)$ 为端到端匹配质量，$N_{\mathrm{cand}}(c)$ 为候选规模，$Q(c)$ 为实际 Pair-UDF 调用开销（辅以真实 Token 消耗与延迟记录），$\mathrm{Cov}_{\mathrm{auto}}(c)$ 为自动决策覆盖比例。若配置 $c_1$ 在匹配质量（$\mathrm{Prec},\mathrm{Rec},\mathrm{F1}$）与自动决策覆盖比例（$\mathrm{Cov}_{\mathrm{auto}}$）上均不低于 $c_2$、在检索与复核开销（$N_{\mathrm{cand}}, Q$）上均不高于 $c_2$，且至少在一个维度上严格占优，则称 $c_1$ 支配 $c_2$。所有非支配配置共同构成质量---工作量 Pareto 前沿，便于实际应用结合误判代价与接口定价灵活选择工作点。
+
+多目标评价沿用查询优化与语义连接的常见做法\textsuperscript{\hyperref[ref:9]{[9]}, \hyperref[ref:10]{[10]}, \hyperref[ref:11]{[11]}, \hyperref[ref:21]{[21]}, \hyperref[ref:22]{[22]}, \hyperref[ref:66]{[66]}, \hyperref[ref:67]{[67]}}：以向量形式并列报告质量与真实工作量，能够直观反映不同策略在质量---成本边界上的权衡，避免单一加权指标掩盖实际开销差异。
+
+\section{系统总体架构与设计原则}\label{ux603bux4f53ux67b6ux6784}
+
+\subsection{总体架构}
+
+本文系统由离线构建与在线执行两条相互独立的路径组成，总体架构如图~\ref{fig:3-1} 所示。离线路径负责数据快照校验、冻结预训练编码器（文本 BGE、视觉 CLIP）的特征提取与缓存、轻量残差空间校准器训练、自然分布候选构造、GBDT 与 Platt 概率校准器拟合，以及基于独立验证集的统计风险双阈值选择。在线路径接收待连接对象集合，先经冻结编码与残差校准得到单位归一化向量，再通过精确相似度检索或 FAISS HNSW 索引执行 Top-$k$ 与相似度缺口过滤生成候选集。随后，概率打分器与双阈值路由器将候选对分流至三个区域：高置信候选自动接受，低置信候选自动拒绝，仅将模糊区间候选交由可替换的 Pair-UDF 复核器判断，并将各阶段关键状态写入运行日志。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v4/fig_ch3_architecture.pdf}
+\caption{基于空间校准与统计风险路由的非结构化数据连接系统总体架构。}\label{fig:3-1}
+\end{figure}
+
+系统保留候选的检索名次、相似度、校准概率、分流结果与复核成本，以便区分候选漏失、自动判定错误与外部模型错误。
+
+\subsection{设计原则}\label{ux8bbeux8ba1ux539fux5219}
+
+围绕高召回、低风险与可核查的系统目标，本文框架遵循五项设计原则：
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{覆盖与判别分离度量：} 分别报告候选召回率与端到端匹配质量，区分上游检索漏失与下游判别误差。
+\item
+  \textbf{数据职责完全隔离：} 将校准器训练、早停监控、概率校准、风险阈值选择与最终盲测分配至互斥分片，避免验证复用与信息泄漏。
+\item
+  \textbf{质量与工作量多维呈现：} 并列报告匹配质量、候选规模、自动决策覆盖比例与真实外部调用开销，通过 Pareto 前沿反映系统权衡。
+\item
+  \textbf{调用口径分项统计：} 区分对象级缓存复用与候选对级并集去重，如实记录逻辑请求数、实际外部调用数、Token 消耗与延迟。
+\item
+  \textbf{异常与语义判别解耦：} 将接口超时、字段缺失等运行异常与语义上的“非匹配”分开处理，单独记录失败状态与重试开销。
+\end{enumerate}
+
+\subsection{数据流与模块接口}\label{ux6570ux636eux6d41ux4e0eux6a21ux5757ux63a5ux53e3}
+
+为便于分阶段核查与误差定位，系统将上述架构进一步划分为五个职责清晰的模块，各模块的输入输出接口与主要记录字段见表~\ref{tbl:3-1}。模块之间通过明确的数据接口衔接，并约定了相应的边界与异常处理规则：表示与校准模块在输入输出处检查维度一致性与有限范数，防止数值异常传播；概率判定模块固定边界不等号语义，满足 $p_{ij}\le\tau_l$ 时自动拒绝、$p_{ij}\ge\tau_h$ 时自动接受，其余候选进入复核区；UDF 复核与日志模块以数据集、对象对、模型版本及提示词模板版本共同界定缓存键，确保逻辑调整后不误用旧结果。在跨策略盲测对比中，系统先汇总各策略的复核候选并集，由同一 Pair-UDF 实例对每个唯一候选对执行单次查询并持久化结果，从而保证各策略在外部复核环节的比较条件完全一致。借助表~\ref{tbl:3-1} 中的分阶段记录字段，端到端质量变化可以分别对应到表示错位、候选漏失、概率失准或复核误判等具体环节。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2600}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2800}}@{}}
+\caption{系统核心模块接口与可审计字段}\label{tbl:3-1}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+模块
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+输入
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+输出
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+主要可审计字段
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\multicolumn{4}{c}{表~\ref{tbl:3-1}（续） 系统核心模块接口与可审计字段} \\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+模块
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+输入
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+输出
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+主要可审计字段
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+表示与校准 & 冻结 BGE/CLIP 向量、训练分片（$\mathcal{D}_{\text{fit}}$）正例与归纳困难负例 & 单位残差校准向量、损失与 Recall@10 轨迹 & 向量维度、随机种子、训练轮数、模型版本 \\
+候选生成 & 左右校准向量、Top-$k$、相似度缺口阈值、HNSW 参数 & 候选对象对集合 $C$ & 相似度、排序名次、候选数、候选召回 \\
+概率判定 & 候选几何与表层特征向量 & 校准概率与三区路由状态 & 概率、低/高阈值、接受/拒绝/复核计数 \\
+UDF 复核 & 复核候选并集、Pair-UDF 实例 & 精细语义判定结果 & 唯一候选对、实际调用、Token、延迟与异常 \\
+评价汇总 & 预测集合 $\hat{J}$、真值集合 $J^*$、运行日志 & 质量---工作量多维报告 & TP、FP、FN、P/R/F1、FDR/FNR 及阶段计数 \\
+\end{longtable}
+
+\section{端到端执行流程与防泄漏契约}\label{ux7aefux5230ux7aefux6267ux884cux6d41ux7a0b}
+
+\subsection{状态变量与系统不变量}\label{ux72b6ux6001ux53d8ux91cfux4e0eux4e0dux53d8ux91cf}
+
+为统一全文记号，系统区分对象级与运行级状态变量，主要符号定义汇总见表~\ref{tbl:3-2}。
+
+\begin{longtable}[]{@{}lp{.40\linewidth}ll@{}}
+\caption{核心状态变量与计数符号定义}\label{tbl:3-2}\tabularnewline
+\toprule\noalign{}
+符号 & 含义 & 取值 & 阶段 \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+符号 & 含义 & 取值 & 阶段 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+$A,B$ & 左、右对象集合 & 对象集合 & 输入 \\
+$C$ & 进入打分器的候选集合 & 对象对集合 & 检索 \\
+$p_{ij}$ & 候选对的校准概率输出 & $[0,1]$ & 判定 \\
+$T,\gamma$ & 对比温度与可选降权的尺度参数 & $T>0,\;\gamma\ge0$ & 校准 \\
+$\tau_l,\tau_h$ & 自动拒绝与自动接受双路由阈值（含安全回退值） & $[0,1]\cup\{-1.0,2.0\}$ & 判定 \\
+$R$ & 进入 UDF 的复核候选集合 & 对象对集合 & 复核 \\
+$N_{\mathrm{req}}$ & 逻辑请求数（跨策略评测为并集候选对数） & 次数 & 复核 \\
+$N_{\mathrm{call}}$ & Pair-UDF 实际外部调用数 & 次数 & 复核 \\
+$N_{\mathrm{hit}}$ & 并集去重或缓存节省次数 & 次数 & 复核 \\
+$\hat{J}, J^*$ & 预测连接集合与真值连接集合 & 对象对集合 & 评价 \\
+\end{longtable}
+
+系统在运行过程中满足四项不变量约束：（1）\textbf{候选独立性}，候选集合 $C$ 仅由输入表示与检索参数决定，不依赖任何验证或测试标签；（2）\textbf{复核子集性}，复核集合满足 $R\subseteq C$，自动接受区与自动拒绝区均不触发昂贵 UDF 调用；（3）\textbf{调用守恒性}，在对象级键缓存场景下满足 $N_{\mathrm{req}}^{\mathrm{obj}}=2|R|$ 且 $N_{\mathrm{call}}^{\mathrm{obj}}+N_{\mathrm{hit}}^{\mathrm{obj}}=N_{\mathrm{req}}^{\mathrm{obj}}$，在跨策略候选对并集复核场景下记并集为 $R_{\cup}=\bigcup_v R_v$，其唯一候选对请求数为 $N_{\mathrm{req}}^{\mathrm{pair}}=|R_{\cup}|$ 且满足 $N_{\mathrm{call}}^{\mathrm{pair}}\le N_{\mathrm{req}}^{\mathrm{pair}}$，两类量纲分项统计；（4）\textbf{输出封闭性}，最终输出集合 $\hat{J}$ 仅由自动接受候选与复核通过候选组成，满足 $\hat{J}\subseteq C$。
+
+\subsection{端到端执行流程}
+
+单次完整的语义连接任务按六个有序步骤执行。第一步，加载左右对象向量并检查维度一致、数值有限且范数非零；第二步，对两侧输入向量做 L2 归一化，经固化的残差校准器映射并再次单位化；第三步，基于精确相似度矩阵或 FAISS HNSW 索引为每个左对象检索 Top-$k$ 近邻，并按需施加相似度缺口过滤，得到候选集合 $C$；第四步，为候选对构造几何与表层组合特征，由 GBDT 与 Platt 校准器输出后验概率 $p_{ij}$；第五步，依据验证集锁定的双阈值 $(\tau_l,\tau_h)$ 将候选分流至自动拒绝、自动接受与待复核三区，并对去重后的唯一复核候选对调用 Pair-UDF；第六步，合并自动接受和复核确认的匹配对，评估端到端质量和成本。
+
+\subsection{五分片零重叠防泄漏契约}\label{ux6a21ux5757ux5951ux7ea6ux4e0eux53efux590dux73b0ux8fb9ux754c}
+
+在实体匹配与级联路由实验中，常规数据划分容易引入两类隐性泄漏：一是同一验证分片同时承担早停监控、概率校准与阈值选择多重任务，导致统计风险估计产生乐观偏差；二是按候选对随机划分时，同一实体对象可能同时落入训练集与测试集，使未见对象的泛化性能被高估。为此，本文采用对象与候选对双维度零重叠的五分片数据划分协议：
+\[
+\mathcal{D} = \mathcal{D}_{\text{fit}} \;\sqcup\; \mathcal{D}_{\text{es}} \;\sqcup\; \mathcal{D}_{\text{platt}} \;\sqcup\; \mathcal{D}_{\text{val}} \;\sqcup\; \mathcal{D}_{\text{test}},
+\]
+其中，五个互斥分片依次独立承担残差校准器与 GBDT 拟合（$\mathcal{D}_{\text{fit}}$，代码简称 \texttt{train\_fit}）、残差校准器早停监控（$\mathcal{D}_{\text{es}}$，代码简称 \texttt{train\_es}）、自然分布 Platt 概率校准拟合（$\mathcal{D}_{\text{platt}}$，代码简称 \texttt{train\_platt}）、FDR/FNR-LTT 双阈值统计检验（$\mathcal{D}_{\text{val}}$，代码简称 \texttt{val\_route}）以及最终盲测评估（$\mathcal{D}_{\text{test}}$，代码简称 \texttt{test\_blind}）。记各分片涉及的左右对象集合为 $A_s, B_s$、候选对集合为 $P_s$，协议在每次实验启动前均校验如下零重叠条件：
+\[
+\forall s \neq s' \in \{\text{fit},\text{es},\text{platt},\text{val},\text{test}\}:\quad A_s \cap A_{s'} = \emptyset,\quad B_s \cap B_{s'} = \emptyset,\quad P_s \cap P_{s'} = \emptyset.
+\]
+当候选对满足 $P_s \subseteq A_s \times B_s$ 时，前两项对象互斥条件已自然蕴含候选对互斥，显式校验第三项可进一步防范对称实体池或异常重复键。同时，训练期的困难负例挖掘仅限定在 $\mathcal{D}_{\text{fit}}$ 内部，避免转导式无标签负例池带来信息泄漏。五个互斥分片的职责边界与 $\mathcal{D}_{\text{test}}$ 单向盲测审计流程如图~\ref{fig:ch3-fivesplit} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v4/fig_ch3_fivesplit.pdf}
+\caption{五分片零重叠防泄漏数据划分与标签盲审计契约。}\label{fig:ch3-fivesplit}
+\end{figure}
+
+\section{本章小结}
+
+本章从问题建模与系统架构两个层面给出了非结构化数据语义连接的总体框架。在问题建模方面，将候选召回率与端到端匹配质量解耦定义，并采用六维质量---工作量向量与 Pareto 前沿刻画不同配置的权衡关系。在系统设计方面，介绍了离线构建与在线执行分离的总体架构、五项设计原则与模块接口，统一了全文主要符号和四项系统不变量，并明确了六步端到端执行流程及对象与候选对双零重叠的五分片防泄漏协议。上述定义与规范将直接用于第四章的空间校准、第五章的风险受控路由以及第六章的实验评估。
+
+\chapter{面向几何保真的轻量残差空间校准方法}\label{chap:calibration}\label{ux7a7aux95f4ux6821ux51c6ux4e0eux5206ux7ea7ux5224ux5b9aux65b9ux6cd5}
+
+上游候选生成阶段的召回率直接决定了整个语义连接系统的端到端召回上界。面向通用预训练嵌入与目标连接谓词之间的几何错位、微调引发的未见类别遗忘以及无标签负例池中的假负例干扰三个问题，本章提出轻量残差空间校准方法，分析防遗忘锚定的设计动机，介绍残差网络结构与归纳式困难负例挖掘，并提出维度无关向量级 Anchor 正则。逐负例 PN 去偏作为面向高假负例密度负例池的可选扩展单独分析，最后给出校准空间下的近邻候选生成与排序机制。
+
+\section{引言与问题动机}
+
+现有非结构化数据连接系统大多借助通用预训练编码器（如文本领域的 BGE 与视觉领域的 CLIP）提取对象向量，再利用近邻检索快速缩小比较范围。不过，这类通用模型是在大规模开放语料上训练的，其向量邻近关系反映的是宽泛的语义或外观相似性，并不一定与具体的连接谓词一致。例如，在细粒度视觉连接任务中，原始 CLIP 向量往往混入了背景、姿态与光照等无关信息，容易使同一细粒度类别的真实匹配落出 Top-$k$ 候选窗口之外。
+
+如果直接对预训练编码器做全参数微调或无约束线性投影，虽然能很快拉近训练集上的已知正例，但在标注样本有限或存在未见类别的开放场景下，容易破坏原有语义流形，引发特征畸变与灾难性遗忘\textsuperscript{\hyperref[ref:50]{[50]}, \hyperref[ref:51]{[51]}}。与此同时，对比学习在挖掘困难负例时通常从无标签对象库中检索高相似样本，其中难免混入尚未标注的潜在同实体记录（即假负例）。标准 InfoNCE 损失会对这类高相似假负例施加过强的排斥梯度，反而扭曲局部语义结构\textsuperscript{\hyperref[ref:48]{[48]}, \hyperref[ref:49]{[49]}}。
+
+为兼顾目标谓词对齐与原有几何结构保持，本章在冻结预训练编码器之上设计轻量残差空间校准器，重点采用末端线性层零初始化与维度无关的向量级 Anchor 正则；逐负例 PN 去偏仅作为高假负例密度负例池下的可选扩展。
+
+\section{维度无关锚定与去偏残差空间校准}\label{ux8868ux793aux53caux6b8bux5deeux6821ux51c6}
+
+\subsection{基础残差校准网络与归纳负例挖掘}
+
+设嵌入维度为 $D$，给定冻结预训练编码器的输出向量，先对其执行 L2 归一化得到单位向量 $x\in\mathbb{S}^{D-1}$。残差校准器采用轻量共享残差网络，并保留恒等捷径路径：
+\[
+q=\mathrm{normalize}\left(x+f_2(\mathrm{drop}(\mathrm{GELU}(\mathrm{LN}(f_1(x)))))\right).
+\]
+末端零初始化残差校准网络结构及其与归纳式动态困难负例挖掘的整体训练流程（包含下文第 4.2.2 节提出的向量级 Anchor 正则及可选的逐负例 PN 去偏）如图~\ref{fig:ch4-network} 所示。在默认训练配置下，隐藏层维度为 64，Dropout 比例为 0.3，批大小为 128，最大训练轮数为 30；优化器采用 AdamW，学习率设为 $3\times 10^{-4}$，权重衰减为 $5\times 10^{-2}$，对比温度系数 $T=0.12$。早停监控指标取独立早停分片 $\mathcal{D}_{\text{es}}$ 上的 Recall@10，耐心值为 5 轮。每个正例最多采样 $M=24$ 个困难负例：具体做法是按当前余弦相似度对右侧对象稳定降序排序，剔除同一左对象的全部已知正例后取前 24 个候选；启用动态挖掘时，每轮训练均基于当前校准器重新编码并更新困难负例集合。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v4/fig_ch4_network.pdf}
+\caption{末端零初始化残差校准网络结构与归纳式困难负例训练流程。}\label{fig:ch4-network}
+\end{figure}
+
+对于一个训练批次 $\mathcal{B}$，记校准后的锚点向量（anchor）、正例向量与第 $m$ 个困难负例向量分别为 $q_i$、$p_i$ 与 $n_{i,m}$，则标准 InfoNCE 对比损失定义为：
+\[
+L_{\mathrm{contrast}}=-\frac{1}{|\mathcal{B}|}\sum_{i\in\mathcal{B}}\log\frac{\exp(q_i^\top p_i/T)}{\exp(q_i^\top p_i/T)+\sum_{m=1}^{M}\exp(q_i^\top n_{i,m}/T)},\qquad M=24,\;T=0.12.
+\]
+在对比损失之外，常规防遗忘做法是引入逐元素均方误差形式的恒等锚定正则（MSE Anchor 正则），同时约束批次内的锚点 $q$、正例 $p$ 与 $M$ 个困难负例 $n$ 相对于各自原始向量 $x$、$x^+$ 与 $x^-$ 的偏移：
+\[
+\begin{array}{l}L_{\mathrm{total}}=L_{\mathrm{contrast}}+\lambda_{\mathrm{reg}}\cdot\frac{1}{(2+M)|\mathcal{B}|D}\\[2pt]\qquad\sum_{i\in\mathcal{B}}\sum_{d=1}^{D}\Bigl[(q_{i,d}-x_{i,d})^2+(p_{i,d}-x^+_{i,d})^2\\[2pt]\qquad\qquad+\sum_{m=1}^{M}(n_{i,m,d}-x^-_{i,m,d})^2\Bigr],\qquad\lambda_{\mathrm{reg}}=0.5.\end{array}
+\]
+
+在困难负例构造与假负例抑制方面，需要区分两类设计选择：
+\begin{enumerate}
+\item \textbf{归纳式负例池隔离：} 若训练阶段直接从全量无标签右侧对象库中挖掘困难负例（转导式负例池，即便不读取测试标签），仍会将验证与测试对象提前暴露给训练过程，带来隐性信息泄漏。为此，本文默认采用归纳式负例池，将训练期的负例挖掘范围限定在 $\mathcal{D}_{\text{fit}}$ 可见的右侧对象子集内，使验证与测试对象完全不参与训练。
+\item \textbf{样本级固定阈值假负例降权：} 针对无标签负例池中可能混入的潜在同实体记录，一种直接的启发式抑制方式是依据困难负例在原始冻结空间中的平均余弦相似度 $\bar{s}_i$ 对整个样本赋予平滑降权系数：
+\[
+w_i = \left[1 + \exp\left(\mathrm{clip}\left(\frac{\bar{s}_i - 0.8}{0.03},\,-20,\,20\right)\right)\right]^{-1},
+\]
+并将批次总损失写为单样本交叉熵 $\ell_i$ 的加权均值与锚定正则之和：
+\[
+L_{\mathrm{total}}^{\mathrm{debias}} = \frac{1}{|\mathcal{B}|}\sum_{i\in\mathcal{B}} w_i \ell_i + \lambda_{\mathrm{reg}} L_{\mathrm{anchor}}.
+\]
+关闭降权时 $w_i\equiv1$。下节讨论按负例分别赋权的扩展。
+\end{enumerate}
+
+在边界处理上，若某左对象在允许负例池中可用的非正例数少于 $M$，训练过程会跳过该样本组并记录跳过计数，以保持批次张量形状一致。上述结构确立了动态困难负例挖掘与独立早停监控的基本训练流程，但在跨文本与视觉高维嵌入空间中，逐元素 MSE 锚定、随机末层初始化以及样本级固定阈值降权仍存在明显理论缺陷，下文对此逐一改进。
+
+\subsection{维度无关向量级 Anchor 锚定与逐负例自适应 PN 去偏}\label{sec:4-1-v3-theory}
+
+进一步分析上述常规设计，可以发现三项制约高维跨模态泛化的理论瓶颈。首先，逐元素均方误差在计算时除以嵌入维数 $D$，导致锚定正则的梯度在高维空间中被衰减为 $1/D$；例如在 CLIP 的 512 维空间中，正则梯度被缩小至 $1/512$，使得 $\lambda_{\mathrm{reg}}=0.5$ 几乎无法有效约束表示漂移。其次，随机初始化残差末层会让训练起点直接偏离原始预训练流形，在文本召回本就接近饱和的任务上反而容易引起初始性能下降。最后，样本级降权依赖硬编码的余弦阈值 $(0.8, 0.03)$，对不同编码器的相似度分布尺度高度敏感，难以在文本与视觉模态之间直接迁移。
+
+针对上述问题，本文提出末端零初始化机制与向量级 Anchor 正则，并将逐负例 PN 去偏作为可选扩展。
+
+\noindent\textbf{设计性质（零初始化恒等与单调早停回退）：} 记冻结编码器的单位归一化输出为 $x\in\mathbb{S}^{D-1}$，隐藏层维数为 $h$（默认 $h=64$），残差校准器参数包含 $W_1\in\mathbb{R}^{h\times D}$、$b_1\in\mathbb{R}^{h}$、$W_2\in\mathbb{R}^{D\times h}$ 与 $b_2\in\mathbb{R}^{D}$。训练期前向在隐藏层施加比例为 0.3 的 Dropout 随机失活，推理与验证评估期关闭 Dropout，确定性映射定义为
+\[
+f_\theta(x) = \frac{x + W_2\,\mathrm{GELU}(\mathrm{LN}(W_1 x + b_1)) + b_2}{\|x + W_2\,\mathrm{GELU}(\mathrm{LN}(W_1 x + b_1)) + b_2\|_2}.
+\]
+初始化时将末层线性映射参数置零（$W_2^{(0)} = \mathbf{0},\; b_2^{(0)} = \mathbf{0}$），即可确保对任意 $x\in\mathbb{S}^{D-1}$ 恒有 $f_{\theta_0}(x) \equiv x$。早停保留独立分片 $\mathcal D_{\text{es}}$ 上 R@10 最高的模型，只有严格改善才更新。因此保底性质只对早停分片成立，不能外推为测试召回保证。
+
+\begin{proposition}[维度无关向量级 Anchor 正则与平均漂移约束]\label{prop:4-1-anchor}
+对单位向量批次中的锚点 $x_i$、正例 $x_i^+$、困难负例 $x_{i,m}^-$，以及对应校准向量 $q_i,p_i,n_{i,m}$，与实现一致的向量级 Anchor 损失定义为三类向量漂移均值：
+\[
+L_{\mathrm{anchor}}^{\mathrm{vec}}(\mathcal{B})=\frac{1}{3|\mathcal{B}|}\sum_{i\in\mathcal{B}}\left(\|q_i-x_i\|_2^2+\|p_i-x_i^+\|_2^2+\frac{1}{M}\sum_{m=1}^{M}\|n_{i,m}-x_{i,m}^-\|_2^2\right).
+\]
+定义三类表示的平均余弦漂移
+\[
+\bar d_{\cos}(\theta)=\frac{1}{3|\mathcal{B}|}\sum_{i\in\mathcal{B}}\left(d_{\cos}(x_i,q_i)+d_{\cos}(x_i^+,p_i)+\frac{1}{M}\sum_{m=1}^{M}d_{\cos}(x_{i,m}^-,n_{i,m})\right).
+\]
+因各向量均为单位向量，恒有 $L_{\mathrm{anchor}}^{\mathrm{vec}}(\theta)=2\bar d_{\cos}(\theta)$。在固定批次与负例集合上，若 $\lambda_{\mathrm{reg}}>0$、末端残差层零初始化且 $\hat\theta$ 的总目标不高于恒等初始点，则
+\[
+\bar d_{\cos}(\hat\theta)\le\frac{L_{\mathrm{contrast}}(\theta_0)-L_{\mathrm{contrast}}(\hat\theta)}{2\lambda_{\mathrm{reg}}}.
+\]
+该正则按向量范数聚合，梯度尺度不随嵌入维数 $D$ 产生逐元素均方误差式的 $1/D$ 衰减。
+\end{proposition}
+
+\noindent\textbf{证明} 对任意单位向量 $u,v$，有 $\|u-v\|_2^2=2(1-u^\top v)=2d_{\cos}(u,v)$。将该恒等式分别代入锚点、正例和困难负例三项，逐项平均即得 $L_{\mathrm{anchor}}^{\mathrm{vec}}=2\bar d_{\cos}$。初始点满足恒等映射，Anchor 损失为零；由 $L_{\mathrm{contrast}}(\hat\theta)+2\lambda_{\mathrm{reg}}\bar d_{\cos}(\hat\theta)\le L_{\mathrm{contrast}}(\theta_0)$ 整理即得结论。$\square$
+
+PN 去偏在本文中定位为面向高假负例密度负例池的可选扩展。洁净池主配置关闭 PN 去偏。
+
+\begin{proposition}[可选扩展：基于训练正例相似度的逐负例 PN 去偏]\label{prop:4-2-pn-debiased}
+对训练正例集合 $\mathcal{D}_{\text{fit}}$，以冻结原始向量的正例余弦相似度估计均值 $\mu_{\mathrm{pos}}$ 与总体标准差 $\sigma_{\mathrm{pos}}$。给定 $\gamma\ge0$，实现设定
+\[
+\eta=\mu_{\mathrm{pos}}-\gamma\sigma_{\mathrm{pos}},\qquad \kappa=\max(0.02,0.5\sigma_{\mathrm{pos}}).
+\]
+对第 $i$ 个训练查询的第 $m$ 个候选负例，记原始余弦相似度为 $s_{i,m}^{\mathrm{raw}}$，其保留权重为
+\[
+w_{i,m}=\sigma\!\left(-\frac{s_{i,m}^{\mathrm{raw}}-\eta}{\kappa}\right),\qquad \sigma(z)=\frac{1}{1+e^{-z}}.
+\]
+启用时，在负例对数得分中加入 $\log w_{i,m}$，分母中的负例项为 $w_{i,m}\exp(q_i^\top n_{i,m}/T)$，计算对数前以浮点类型的最小正规正数为下限。关闭时取 $w_{i,m}=1$。固定其余得分，若该项为 $wz$、分母其余部分为 $C>0$，则对负例对数得分的梯度为 $wz/(C+wz)$，随 $w$ 单调增加。
+\end{proposition}
+
+PN 去偏的机制与适用边界由命题~\ref{prop:4-2-pn-debiased} 给出。该方法仅在负例池存在足够高的真实假负例密度时具有启用动机，且不保证将疑似假负例准确识别为真实匹配。图~\ref{fig:ch4-anchor-geom} 示意向量级 Anchor 正则与可选逐负例 PN 去偏的作用。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v4/fig_ch4_anchor_geom.pdf}
+\caption{维度无关向量级 Anchor 球面锚定与逐负例 PN 去偏几何原理示意图。}\label{fig:ch4-anchor-geom}
+\end{figure}
+
+\begin{algorithm}[htbp]
+\caption{归纳式维度无关 Anchor 锚定与逐负例自适应 PN 去偏校准训练}
+\label{alg:4-2-calibrator-v3}
+\begin{algorithmic}[1]
+\small
+\REQUIRE 隔离的 $\mathcal{D}_{\text{fit}}$ 冻结向量与正例 $(E_A^{\text{fit}}, E_B^{\text{fit}}, P_{\text{fit}})$、独立早停集 $\mathcal{D}_{\text{es}}$；超参 $M=24$、$T=0.12$、$\lambda_{\mathrm{reg}}=0.5$、可选降权参数 $\gamma=0.5$、最大轮数 $30$、耐心值 $5$
+\ENSURE 最优校准器参数 $\hat{\theta}$ 与余弦漂移统计
+\STATE 初始化残差校准器并将末层线性映射置零：$W_2^{(0)}\leftarrow\mathbf{0},\; b_2^{(0)}\leftarrow\mathbf{0}$；检验 $f_{\theta_0}(x)\equiv x$
+\STATE 计算初始轮次在 $\mathcal{D}_{\text{es}}$ 上的基线 $\mathrm{R@10}_0$，置 $\mathrm{R@10}_{\mathrm{best}}\leftarrow\mathrm{R@10}_0$、$\hat{\theta}\leftarrow\theta_0$、未提升计数 $\leftarrow 0$
+\FOR{$e=1,\ldots,30$}
+  \STATE 仅使用 $E_A^{\text{fit}}, E_B^{\text{fit}}$ 构造归纳式负例池 $\mathcal{U}_B^{\text{fit}}$，基于当前轮校准参数 $\theta_{e-1}$ 重新编码候选向量并动态挖掘每个正例左对象的前 $M$ 个困难负例
+  \FOR{每个批次 $\mathcal{B}$}
+    \STATE 前向计算归一化校准向量 $q_i, p_i, \{n_{i,m}\}_{m=1}^M$
+    \STATE 若启用 PN 去偏，按命题~\ref{prop:4-2-pn-debiased} 计算逐负例自适应权重 $w_{i,m}$ 并求 $L_{\mathrm{PN}}(\mathcal{B})$；否则置 $w_{i,m}\equiv 1$
+    \STATE 按命题~\ref{prop:4-1-anchor} 计算维度无关向量级锚定损失 $L_{\mathrm{anchor}}^{\mathrm{vec}}(\mathcal{B})$
+    \STATE 以总损失 $L_{\mathrm{total}} = L_{\mathrm{PN}}(\mathcal{B}) + \lambda_{\mathrm{reg}} L_{\mathrm{anchor}}^{\mathrm{vec}}(\mathcal{B})$ 执行 AdamW 梯度更新
+  \ENDFOR
+  \STATE 在独立 $\mathcal{D}_{\text{es}}$ 上评估 $\mathrm{R@10}_e$；若 $\mathrm{R@10}_e > \mathrm{R@10}_{\mathrm{best}}$，更新 $\mathrm{R@10}_{\mathrm{best}}\leftarrow\mathrm{R@10}_e$、$\hat{\theta}\leftarrow\theta_e$ 并重置未提升计数为 $0$；否则未提升计数加一
+  \IF{未提升计数 $\ge 5$} \STATE 终止早停循环 \ENDIF
+\ENDFOR
+\STATE 恢复最优快照 $\hat{\theta}$，输出校准器、最优轮次与余弦漂移统计
+\end{algorithmic}
+\end{algorithm}
+
+综合上述几何保真性质与可选去偏扩展，算法~\ref{alg:4-2-calibrator-v3} 总结了归纳式环境下的残差空间校准训练步骤。需要指出的是，命题~\ref{prop:4-2-pn-debiased} 带来正向增益的前提是无标签负例池中存在一定比例的未标注假负例；在标注高度洁净的数据集（如 Pet 的全量品种监督）上，PN 去偏可能因温和削弱真实困难负例梯度而带来轻微波动，第 6.2 节的配对显著性检验对此给出了定量分析。
+
+\section{校准嵌入空间下的近邻候选生成}\label{ux5019ux9009ux751fux6210}
+
+残差空间校准完成后，系统在单位归一化校准向量空间中通过近邻检索生成候选对象对。记左对象 $a_i\in A$ 与右对象 $b_j\in B$ 经校准后的单位向量分别为 $\tilde{a}_i=f_{\hat{\theta}}(\phi_A(a_i))$ 与 $\tilde{b}_j=f_{\hat{\theta}}(\phi_B(b_j))$，对每个左对象按余弦相似度 $s_{ij}=\tilde{a}_i^\top \tilde{b}_j$ 在右侧向量库中检索 Top-$k$ 近邻，并施加相似度缺口约束 $r$：
+\[
+C_i(k,r)=\{(a_i,b_j):j\in\mathrm{TopK}_k(i),\; s_{ij}\ge 1-r\},\qquad C=\bigcup_{i=1}^{|A|} C_i(k,r),
+\]
+其中 $r$ 表示余弦相似度缺口而非欧氏距离半径。这两个参数作用清晰：Top-$k$ 截断为每个左对象设定固定候选名额，直接控制候选总规模上界；相似度缺口阈值 $r$ 依据绝对相似度 $1-r$ 滤除低相似候选，其保留数量随数据分布动态变化。由于缺口过滤在 Top-$k$ 截断之后执行，被滤除的对象对不会再进入后续概率打分或复核阶段。
+
+由第三章的集合包含关系可知，任意下游路由与复核模块输出的最终集合 $\hat{J}$ 均满足 $\hat{J}\subseteq C$，因此 $\hat{J}\cap J^*\subseteq C\cap J^*$，即
+\[
+\mathrm{Recall}(\hat{J})=\frac{|J^*\cap\hat{J}|}{|J^*|}\le\frac{|J^*\cap C|}{|J^*|}=\mathrm{Recall}(C).
+\]
+当端到端召回率偏低时，首先检查 $\mathrm{Recall}(C)$ 即可判断误差源于上游候选漏召还是下游分流与复核误判。
+
+在检索实现上，消融实验默认采用精确相似度矩阵检索，以剥离近似索引误差、单独衡量空间校准的净收益；为检验大规模向量库下的扩展能力，第 6.5 节进一步将校准向量接入原生 FAISS HNSW 索引，测试不同 \texttt{efSearch} 参数与向量规模下的近邻召回、建图耗时及查询延迟\textsuperscript{\hyperref[ref:29]{[29]}, \hyperref[ref:59]{[59]}}。
+
+为了便于对比校准前后的排序变化并保证结果可复现，候选记录同时保留原始余弦相似度、校准余弦相似度、检索名次以及相对 Top-1 的相似度缺口（margin），为下游概率打分器同时提供绝对相似度与局部竞争位置信息。此外，在右侧对象按固定标识预排序的前提下，系统对相似度完全相同的并列候选采用稳定归并排序（mergesort）确定名次，以确保相同输入下生成的候选顺序完全可重放。
+
+\section{本章小结}
+
+本章围绕预训练嵌入几何错位、未见类别遗忘与无标签假负例干扰三个问题，提出了基于残差空间校准的表示学习与候选生成方法。首先，在冻结预训练编码器之上构建末端线性层零初始化的轻量残差网络，保证了训练起点与原始嵌入空间恒等以及早停选择下的单调不退化。其次，提出维度无关的向量级 Anchor 正则并给出平均余弦漂移上界；另将 PN 去偏作为面向高假负例密度负例池的可选扩展。最后，介绍了校准空间下的 Top-$k$ 与相似度缺口候选生成机制及稳定排序实现。本章生成的候选集合及其几何特征将直接输入第五章的概率校准与统计风险受控路由模块。
+
+\chapter{自然分布概率校准与统计风险受控的分级路由方法}\label{chap:routing}
+
+经过第四章的残差空间校准与近邻检索，大规模对象对已被压缩至高召回率的候选集合，但直接对全部候选调用大语言模型或多模态模型复核，在时间延迟与接口费用上仍然难以承受。本章面向自然候选分布设计概率校准与统计风险受控的分级路由方法：首先介绍候选对特征构造、自然分布 Platt 概率校准及常规总体分母双阈值路由，剖析其在极度类不平衡下的分母错配问题；随后提出基于固定网格的 FDR/FNR-LTT 联合风险控制定理、左实体簇级 Empirical--Bernstein 风险上界与在线自适应共形控制分支；最后说明多层次评价准则、标签盲并集复核流程、计算复杂度与误差传播分析及基线比较设置。
+
+\section{概率判定与 UDF 复核}\label{ux6982ux7387ux5224ux5b9aux4e0e-udf-ux590dux6838}
+
+\subsection{候选特征构造、概率校准与常规双阈值路由}
+
+为书写简洁，本章用下标 $i$ 索引单个候选对，记其校准后的后验概率为 $p_i$、真实标签为 $y_i\in\{0,1\}$。成对代理打分器采用基于直方图近似的梯度提升决策树（GBDT）\textsuperscript{\hyperref[ref:85]{[85]}}。文本模态构造 7 维候选特征向量：
+\[
+\bigl[s_{\mathrm{raw}},\; s_{\mathrm{cal}},\; s_{\mathrm{cal}}-s_{\mathrm{raw}},\; m_{\mathrm{top1}},\; 1/(\mathrm{rank}+1),\; J_{\mathrm{num}},\; J_{\mathrm{word}}\bigr],
+\]
+其中前两项分别为原始与校准余弦相似度，$m_{\mathrm{top1}}$ 为相对同一左对象 Top-1 候选的余弦缺口，$J_{\mathrm{num}}$ 与 $J_{\mathrm{word}}$ 分别为数字型号词元集与小写词集的 Jaccard 相似度；视觉模态则仅使用前 5 维几何与排序特征，不包含文本词面重合项。GBDT 固定最大树深为 5、学习率为 0.05、最大迭代轮数为 200、$L_2$ 正则系数为 1.0，并固定随机种子以保证可复现。基分类器在训练分片上拟合完成后保持参数冻结，再在自然候选分布的独立校准分片 $\mathcal{D}_{\text{platt}}$ 上通过 Platt 逻辑回归映射为后验概率估计 $p_i$。
+
+表~\ref{tbl:4-feature-design} 汇总了上述 7 维候选特征的数学定义、取值范围与设计动机。归一化向量的余弦相似度位于 $[-1,1]$，余弦增量与 Top-1 缺口由差值直接得到且不做截断；倒数排名采用从 0 起始的检索名次，取值位于 $(0,1]$；Jaccard 相似度位于 $[0,1]$，当两集合并集为空时分母取下限 1 并返回 0。
+
+{\scriptsize\setlength{\tabcolsep}{2pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\linewidth}>{\raggedright\arraybackslash}p{0.21\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.22\linewidth}}
+\caption{候选对特征定义与设计动机}\label{tbl:4-feature-design}\tabularnewline
+\toprule
+特征名称 & 数学定义 & 取值范围 & 模态 & 引入动机 \\
+\midrule
+\endfirsthead
+\toprule
+特征名称 & 数学定义 & 取值范围 & 模态 & 引入动机 \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+原始余弦相似度 & $s_{\mathrm{raw}}$ & $[-1,1]$ & 全部 & 提供校准前的相似度基准 \\
+校准余弦相似度 & $s_{\mathrm{cal}}$ & $[-1,1]$ & 全部 & 反映校准空间中的语义接近程度 \\
+校准相似度增量 & $s_{\mathrm{cal}} - s_{\mathrm{raw}}$ & $[-2,2]$ & 全部 & 刻画空间校准带来的相似度变化 \\
+相对首位余弦缺口 & $m_{\mathrm{top1}}=s_{\mathrm{top1}}-s_{\mathrm{cal}}$ & $[0,2]$ & 全部 & $s_{\mathrm{top1}}$ 为同左对象首位校准相似度，反映局部竞争差距 \\
+倒数检索名次 & $1/(\mathrm{rank}+1)$ & $(0,1]$ & 全部 & 将检索排序编码为单调有界特征 \\
+数字词元重合度 & $|N_A\cap N_B|/\max(1,|N_A\cup N_B|)$ & $[0,1]$ & 文本 & 捕捉年份、编号与型号等数字线索 \\
+词面重合度 & $|W_A\cap W_B|/\max(1,|W_A\cup W_B|)$ & $[0,1]$ & 文本 & 补充小写字母数字词集的表层重合 \\
+\end{longtable}
+}
+
+表中 $N_A,N_B$ 由数字词元规则提取，$W_A,W_B$ 由小写字母数字词元规则提取。数字重合特征有助于捕捉年份、编号和型号等强区分线索，词面重合特征补充字面相似信息；校准相似度增量使 GBDT 能直接感知空间校准的作用，相对首位缺口则刻画同一左对象下候选之间的竞争强弱。这组低维特征无需外部知识库或特定领域规则，即可将上游检索与下游概率分流自然衔接起来。
+
+在常规双阈值路由设计中，给定风险上限 $\alpha$，常以独立验证集上的候选总体类别计数作为风险分母。记验证候选集中正例总数为 $N_{\mathrm{pos}}=\sum_i y_i$、负例总数为 $N_{\mathrm{neg}}=\sum_i (1-y_i)$，则自动拒绝侧假阴性率（FNR）与自动接受侧假阳性率（FPR）可估计为
+\[
+\widehat{\mathrm{FNR}}(t)=\frac{\sum_{i:p_i\le t}y_i}{\max(1,N_{\mathrm{pos}})},\qquad \widehat{\mathrm{FPR}}(t)=\frac{\sum_{i:p_i\ge t}(1-y_i)}{\max(1,N_{\mathrm{neg}})}.
+\]
+在经验双阈值方案中，算法在网格 $G_{\mathrm{emp}}=\{0.00,0.01,\ldots,1.00\}$ 上从小到大扫描，选取非空且满足 $\widehat{\mathrm{FNR}}(t)\le\alpha$ 的最大 $t$ 作为 $\tau_l$（无可行点时取 $-1$）；固定同一网格，选取非空且满足 $\widehat{\mathrm{FPR}}(t)\le\alpha$ 的最小 $t$ 作为 $\tau_h$（无可行点时取 $2$）。若出现 $\tau_l\ge\tau_h$，则重新在 $t<\tau_h$ 中寻找满足 $\widehat{\mathrm{FNR}}(t)\le\alpha$ 的最大点作为 $\tau_l$；若重搜无解则置 $\tau_l=-1$，仅在仍有交叠时回退为 $(-1,2)$ 使全部候选进入复核区。路由边界统一约定为：$p_i\le\tau_l$ 自动拒绝，$p_i\ge\tau_h$ 自动接受，其余候选进入复核区。
+
+为了在有限验证样本下抑制经验估计的抽样波动，还可以引入精确单侧 Clopper--Pearson 上置信界（UCB）构造总体分母 UCB 双阈值对照方案：取搜索网格 $G$，对低、高两族共 $2|G|$ 个候选点施加 Bonferroni 校正 $\delta'=\delta/(2|G|)$。对在 $n$ 个样本中观察到 $k$ 次错误的情形，精确单侧二项上置信界定义为
+\[
+U(k,n,\delta')=\left\{\begin{array}{ll}1, & n=0\mbox{ 或 }k=n,\\[2pt]\mathrm{Beta}^{-1}(1-\delta';\,k+1,\,n-k), & 0\le k<n.\end{array}\right.
+\]
+该方案同样以 $N_{\mathrm{pos}},N_{\mathrm{neg}}$ 为分母，选取最大满足 $U(\sum_{i:p_i\le t}y_i, N_{\mathrm{pos}}, \delta')\le\alpha$ 的 $t$ 作为 $\tau_l$，以及最小满足 $U(\sum_{i:p_i\ge t}(1-y_i), N_{\mathrm{neg}}, \delta')\le\alpha$ 的 $t$ 作为 $\tau_h$；当无可行点或出现 $\tau_l\ge\tau_h$ 时同样触发保守回退。
+
+尽管上述常规双阈值路由将分类器拟合、Platt 校准与阈值搜索分步解耦，但其在统计理论上存在三项明显局限。第一，自动接受侧以候选总体负例数 $N_{\mathrm{neg}}$ 作为 FPR 分母，在正负例高度不平衡的语义连接候选集中会引发分母错配陷阱：即便 $\mathrm{FPR}=\mathrm{FP}/N_{\mathrm{neg}}\le 0.05$，自动接受区内的条件假发现率 $\mathrm{FDR}=\mathrm{FP}/(\mathrm{TP}+\mathrm{FP})$ 在实测文本基准上高达 34.33\%--82.33\%（如 Walmart--Amazon 为 51.35\%、PAWS 为 82.33\%，详见表~\ref{tab:v4-real-routing}）。第二，若将验证集上的观测概率 $\{p_i\}$ 并入搜索网格，会破坏 Bonferroni 多重检验要求假设族事前固定的前提。第三，候选对级的独立假设忽略了同一左对象对应的多个 Top-$k$ 候选之间的内部相关性。
+
+\subsection{固定网格 FDR/FNR-LTT、左实体簇级风险界与 ACI}\label{sec:5-1-v3-ltt}
+
+为克服上述三项局限，本文基于 Learn then Test（LTT）\textsuperscript{\hyperref[ref:82]{[82]}} 与共形风险控制\textsuperscript{\hyperref[ref:83]{[83]}}，将双阈值路由建模为非渐近有限样本统计风险控制问题。
+
+\begin{definition}[自动接受条件 FDR 与自动拒绝 FNR 联合风险]\label{def:5-1-fdr-fnr}
+令 $(P, Y)$ 表示服从目标候选分布的校准概率与二元匹配标签。定义总体自动接受条件假发现率（FDR）与自动拒绝假阴性率（FNR）为 $\mathrm{FDR}(\tau_h)=\mathbb{P}(Y=0\mid P\ge\tau_h)$（当 $\mathbb{P}(P\ge\tau_h)=0$ 时约定为 0）与 $\mathrm{FNR}(\tau_l)=\mathbb{P}(P\le\tau_l\mid Y=1)$。在独立路由验证集 $\mathcal{D}_{\text{val}}=\{(p_i, y_i)\}_{i=1}^{N}$ 上，记自动接受集 $A(\tau_h)=\{i : p_i \ge \tau_h\}$、自动拒绝集 $D(\tau_l)=\{i : p_i \le \tau_l\}$，其经验估计为：
+\[
+\widehat{\mathrm{FDR}}(\tau_h) = \frac{\sum_{i\in A(\tau_h)} (1 - y_i)}{\max(1, |A(\tau_h)|)},\qquad
+\widehat{\mathrm{FNR}}(\tau_l) = \frac{\sum_{i\in D(\tau_l)} y_i}{\max(1, \sum_{i=1}^{N} y_i)}.
+\]
+\end{definition}
+
+与总体分母 FPR 不同，$\widehat{\mathrm{FDR}}(\tau_h)$ 直接以自动接受集规模 $|A(\tau_h)|$ 为分母，约束自动接受输出中的误连比例。由于 $\widehat{\mathrm{FDR}}(t)$ 关于阈值 $t$ 并非必然单调，高阈值扫描必须遍历整个固定网格，不能在遇到首个不可行点时提前截断。
+
+\begin{theorem}[固定网格 Bonferroni Clopper--Pearson FDR/FNR-LTT 有限样本联合风险覆盖]\label{thm:5-1-ltt}
+令 $G_{\mathrm{fixed}}=\{0.00, 0.01, \ldots, 1.00\}$ 为与验证数据独立的事前固定 101 点网格（$|G_{\mathrm{fixed}}|=101$），设单侧显著性水平 $\delta' = \delta / (2|G_{\mathrm{fixed}}|)$，并要求最小自动接受支撑量 $n_{\min}=10$。记精确单侧 Clopper--Pearson 上置信界\textsuperscript{\hyperref[ref:80]{[80]}} 为 $U(k, n, \delta') = \mathrm{Beta}^{-1}(1-\delta'; k+1, n-k)$（$n=0$ 或 $k=n$ 时取 1）。定义可行阈值集合：
+\[
+\mathcal{T}_l = \left\{t\in G_{\mathrm{fixed}} : |D(t)|>0,\; U\!\left(\sum_{i\in D(t)} y_i,\; N_{\mathrm{pos}},\; \delta'\right) \le \alpha\right\},
+\]
+\[
+\mathcal{T}_h = \left\{t\in G_{\mathrm{fixed}} : |A(t)|\ge n_{\min},\; U\!\left(\sum_{i\in A(t)}(1-y_i),\; |A(t)|,\; \delta'\right) \le \alpha\right\}.
+\]
+取 $\tau_l = \max \mathcal{T}_l$（空集则取 $-1.0$）、$\tau_h = \min \mathcal{T}_h$（空集则取 $2.0$）。若 $\tau_l \ge \tau_h$ 则安全回退为 $(\tau_l, \tau_h)=(-1.0, 2.0)$（全部进入复核）。约定自动接受集为空时 $\mathrm{FDR}=0$、自动拒绝集为空时 $\mathrm{FNR}=0$。若验证集候选对 $(P_i, Y_i)$ 满足独立同分布（i.i.d.）或可交换抽样前提，则关于验证集抽样，总体联合风险满足非渐近有限样本覆盖保证：
+\[
+\mathbb{P}\!\left(\mathrm{FDR}(\tau_h) \le \alpha \;\wedge\; \mathrm{FNR}(\tau_l) \le \alpha\right) \ge 1 - \delta.
+\]
+\end{theorem}
+
+\noindent\textbf{证明概要。} 由于 $G_{\mathrm{fixed}}$ 完全独立于验证样本，对每个固定网格点 $t\in G_{\mathrm{fixed}}$，无效假设 $H_{0,t}^{\mathrm{acc}}: \mathrm{FDR}(t)>\alpha$ 与 $H_{0,t}^{\mathrm{rej}}: \mathrm{FNR}(t)>\alpha$ 在条件二项抽样下由 Clopper--Pearson 精确上界给出有效 $p$ 值检验，单次检验的第一类错误率不超过 $\delta'$。由联合界（Bonferroni 校正），全部 $2|G_{\mathrm{fixed}}|=202$ 个假设中发生至少一次误拒的概率不超过 $2|G_{\mathrm{fixed}}|\cdot\delta'=\delta$。当 $\mathcal{T}_h=\emptyset$（或交叠回退）时，输出 $\tau_h=2.0$ 使自动接受集为空，其真实 FDR 恒为 $0\le\alpha$；同理，$\tau_l=-1.0$ 使自动拒绝集为空，真实 FNR 恒为 $0\le\alpha$。$\square$
+
+需要指出的是，在 Top-$k$ 近邻检索生成的候选集中，同一左对象对应的多个候选对共享左实体表征及排序特征，因而严格意义上并不满足候选对级的独立同分布前提。为此，定理~\ref{thm:5-1-ltt} 提供的是标准独立抽样参照下的工作阈值选择机制，而针对同左对象组内相关性带来的有效样本量折损，本文进一步由下文命题~\ref{prop:5-1-cluster-eb} 给出左实体簇级事后保守审计界。固定 101 点网格上的三区双阈值划分、条件 FDR/FNR 检验及防交叠回退逻辑如图~\ref{fig:ch5-ltt-routing} 所示。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v3/fig_ch5_ltt_routing.pdf}
+\caption{自然分布 Platt 概率校准与固定 101 点网格 FDR/FNR-LTT 三区双阈值路由机制。}\label{fig:ch5-ltt-routing}
+\end{figure}
+
+\begin{proposition}[左实体簇级 Empirical--Bernstein 宏平均风险审计界]\label{prop:5-1-cluster-eb}
+以对象零重叠划分下的独立左对象为聚类单元（设共有 $N_L \ge 2$ 个独立同分布的左对象簇），记第 $u$ 个左对象簇在阈值 $t\in G_{\mathrm{fixed}}$ 下的有界簇损失 $L_u(t)\in[0,1]$（自动拒绝侧为簇内漏失正例占比，自动接受侧为簇内误连占比；簇内分母为零时约定 $L_u(t)=0$），样本均值与无偏样本方差分别为 $\hat{\mu}(t)=\frac{1}{N_L}\sum_{u=1}^{N_L}L_u(t)$ 与 $\hat{V}_{N_L}(t)=\frac{1}{N_L-1}\sum_{u=1}^{N_L}(L_u(t)-\hat{\mu}(t))^2$。取跨固定网格的 Bonferroni 校正显著性 $\delta'=\delta/(2|G_{\mathrm{fixed}}|)$，由 Maurer--Pontil 经验 Bernstein 不等式\textsuperscript{\hyperref[ref:81]{[81]}}与联合界，以至少 $1-\delta$ 的概率对全部网格点 $t\in G_{\mathrm{fixed}}$（从而包含在 $\mathcal{D}_{\text{val}}$ 上选定的数据依赖阈值 $\tau_l,\tau_h$）同时成立：
+\[
+\mathbb{E}[L(t)] \le \hat{\mu}(t) + \sqrt{\frac{2\hat{V}_{N_L}(t)\ln(2/\delta')}{N_L}} + \frac{7\ln(2/\delta')}{3(N_L - 1)}.
+\]
+\end{proposition}
+
+需要明确的是，命题~\ref{prop:5-1-cluster-eb} 度量的是以左对象为单位的\textbf{簇级宏平均（macro）风险}（含无正例簇记零的稀释效应），与定理~\ref{thm:5-1-ltt} 控制的全局候选对\textbf{微平均（micro）FDR/FNR} 在统计口径上互为补充而非代数等价；在算法~\ref{alg:5-2-routing-v3} 中，该界用于事后量化同左对象组内相关性引起的有效样本量折损。
+
+当测试流存在分布偏移、可交换性受损时，本文进一步引入基于 Gibbs--Candès\textsuperscript{\hyperref[ref:84]{[84]}} 的在线自适应共形控制（ACI）分支。该分支仅利用自动决策区（自动接受与自动拒绝）的批次平均错误率 $\mathrm{err}_t\in[0,1]$（空自动区跳过更新），按 $\alpha_{t+1} = \mathrm{clip}(\alpha_t + \gamma(\alpha - \mathrm{err}_t),\, 0.005,\, 0.30)$ 在线更新有效风险预算并动态调整阈值。第 6.3 节客观报告了 ACI 在困难负例重排与强漂移流下的实际表现及其高方差边界。
+
+\begin{algorithm}[htbp]
+\caption{固定网格 FDR/FNR-LTT 与左实体簇级风险界路由}
+\label{alg:5-2-routing-v3}
+\begin{algorithmic}[1]
+\small
+\REQUIRE 独立分片 $\mathcal{D}_{\text{fit}}$、$\mathcal{D}_{\text{platt}}$、$\mathcal{D}_{\text{val}}$ 特征与标签；目标风险 $\alpha$、置信参数 $\delta=0.05$、最小接受量 $n_{\min}=10$
+\ENSURE 固化阈值 $(\tau_l, \tau_h)$、左实体簇级 EB 风险上界与盲测路由决策
+\STATE 在 $\mathcal{D}_{\text{fit}}$ 上拟合 GBDT；冻结基分类器，在独立 $\mathcal{D}_{\text{platt}}$ 上拟合自然分布 Platt 校准器
+\STATE 在独立 $\mathcal{D}_{\text{val}}$ 上推理概率 $\{p_i\}$，构造数据无关固定网格 $G_{\mathrm{fixed}}=\{0.00, 0.01, \ldots, 1.00\}$，$\delta'\leftarrow \delta/(2|G_{\mathrm{fixed}}|)$
+\STATE 初始化 $\tau_l\leftarrow -1.0,\; \tau_h\leftarrow 2.0$
+\FOR{$t \in G_{\mathrm{fixed}}$ 从小到大完整扫描}
+  \IF{$|D(t)|>0$ 且 $U(\sum_{i\in D(t)} y_i, N_{\mathrm{pos}}, \delta') \le \alpha$} \STATE $\tau_l \leftarrow t$ \ENDIF
+\ENDFOR
+\FOR{$t \in G_{\mathrm{fixed}}$ 完整扫描全部 101 个网格点（不提前截断）}
+  \IF{$|A(t)|\ge n_{\min}$ 且 $U(\sum_{i\in A(t)}(1-y_i), |A(t)|, \delta') \le \alpha$} \STATE $\tau_h \leftarrow \min(\tau_h, t)$ \ENDIF
+\ENDFOR
+\IF{$\tau_l \ge \tau_h$} \STATE 安全回退 $(\tau_l, \tau_h) \leftarrow (-1.0, 2.0)$（全量进入复核） \ENDIF
+\STATE 按命题~\ref{prop:5-1-cluster-eb} 在 $\mathcal{D}_{\text{val}}$ 上计算并记录左实体簇级 Empirical--Bernstein 风险上界
+\STATE 将 $(\tau_l, \tau_h)$ 固化并应用于 $\mathcal{D}_{\text{test}}$：输出自动接受（$p_i\ge\tau_h$）、自动拒绝（$p_i\le\tau_l$）或进入复核
+\end{algorithmic}
+\end{algorithm}
+
+\section{评价与选择}\label{ux8bc4ux4ef7ux4e0eux9009ux62e9}
+
+从模块分工来看，三类输出各司其职：表示相似度决定候选空间的可达性，成对打分器估计候选对的连接后验概率，Pair-UDF 仅负责不确定区间内的语义复核。若将三者混在一起评价，就难以区分候选外漏召与自动区误判。候选真值覆盖构成端到端召回的上界，自动拒绝区漏失直接拉低召回，自动接受区误连则直接拉低精确率。因此，本文在阈值选择阶段同时约束拒绝侧 FNR 与接受侧风险（从常规总体 FPR 约束改进为条件 FDR-LTT 约束），并将复核工作量单独记录，不以人为权重将质量与调用次数合并为单一标量。
+
+为了使实验对比清晰可核查，本文将评价指标分为四个层次：候选层报告候选规模与候选召回，反映真值进入下游的覆盖情况；决策层报告自动接受、自动拒绝、复核对数及各自占比，反映路由分流行为；质量层报告 TP、FP、FN 及 Precision、Recall、F1，衡量最终连接集合的准确性；外调层报告逻辑复核请求、去重缓存命中、真实外部调用、Token 消耗、延迟与失败次数，量化复核开销。四层指标并列呈现，能够完整展现不同策略的质量---开销权衡。
+
+在实际业务选点时，若应用方给定精确率下限、召回下限或复核预算，可先在验证集上筛除不满足约束的配置，再从剩余可行集中选取质量与工作量的 Pareto 非支配点。同时，质量报告需显式给出分子与分母：记 $TP=|\hat{J}\cap J^*|$、$FP=|\hat{J}\setminus J^*|$、$FN=|J^*\setminus\hat{J}|$，则 $\mathrm{Precision}=TP/(TP+FP)$、$\mathrm{Recall}=TP/(TP+FN)$，分母为零时约定记为 0。由于相同 F1 可能对应截然不同的误连与漏连比例，在误判代价不对称的场景下需结合 TP、FP、FN 明细审视风险分布。
+
+上述定义以全部候选对为统计总体，属于全局微观（micro）口径，真值较多的实体簇对总体指标影响更大；另一种补充视角是先按左对象分别计算指标再取均值（macro），更强调查询间的均衡。鉴于本文汇总表以全局计数为主，主表均采用 micro 口径，并在命题~\ref{prop:5-1-cluster-eb} 与第 6.3 节通过左实体簇级 Empirical--Bernstein 风险上界补充刻画左对象级相关性与方差。
+
+\section{标签盲并集复核与可复现执行流程}\label{ux8badux7ec3ux4e0eux63a8ux7406ux7b97ux6cd5ux7684ux53efux590dux73b0ux6b65ux9aa4}
+
+多种策略可能将同一对对象送交复核。构造复核区并集并共享判定，可以排除重复推理波动对策略比较的干扰。
+
+\begin{algorithm}[htbp]
+\caption{多策略复核集合的合并与结果分配}
+\label{alg:4-3-blind-union}
+\begin{algorithmic}[1]
+\REQUIRE 固化候选与校准概率、各对照策略配置、共享 Pair-UDF、输出目录
+\ENSURE 各策略的预测集合与逻辑复核成本
+\FOR{每个对照策略}
+  \STATE 按固化候选、概率与阈值生成三区决策，收集待复核候选对
+\ENDFOR
+\STATE 按对象对标识建立多策略待复核候选对并集字典
+\STATE 按候选对标识检索并集中的复核结果，若缺失则终止评测
+\STATE 将判定与单对成本分配给所有请求该对的策略
+\STATE 分别合并各策略的自动接受集合与复核确认集合
+\STATE 按策略汇总匹配质量与逻辑成本
+\end{algorithmic}
+\end{algorithm}
+
+算法~\ref{alg:4-3-blind-union} 中，单策略成本按该策略请求的候选求和。共享复核的实际调用量另按并集统计，两者回答的问题分别是单独部署的成本与运行对照实验的成本。
+
+\section{方法选择、复杂度与误差传播}\label{ux65b9ux6cd5ux9009ux62e9ux590dux6742ux5ea6ux4e0eux8befux5deeux4f20ux64ad}
+
+在整体流水线中，前端采用轻量残差校准器而非全参数微调主要基于两方面考量：一是保持底层预训练编码器冻结，既能大幅降低显存与训练开销，又能将空间校准的净收益与编码器容量变化分离开；二是恒等捷径配合末层零初始化（第~\ref{sec:4-1-v3-theory}~节零初始化恒等性质）避免了小样本微调破坏原有预训练流形。
+
+各主要模块的时间与空间复杂度可逐层拆解如下：
+\begin{itemize}
+\item \textbf{精确候选生成与近似索引：} 全量精确内积需要 $O(|A||B|D)$ 时间与 $O(|A||B|)$ 空间，逐左对象稳定排序代价为 $O(|A||B|\log|B|)$，Top-$k$ 与缺口过滤为 $O(|A|k)$，总主导阶为 $O(|A||B|D+|A||B|\log|B|)$。减少下游复核对数不会缩减前端精确矩阵乘法开销。在大规模场景下，接入 FAISS HNSW 索引可将单条查询复杂度降至近似对数级，此时需同步报告建图时间、近邻召回与查询延迟（第 6.5 节），并按实际返回集合 $C_{\mathrm{ANN}}$ 核算候选召回 $|J^*\cap C_{\mathrm{ANN}}|/|J^*|$。
+\item \textbf{动态困难负例校准训练：} 每轮前向编码为 $O((|A|+|B|)Dh)$（$h$ 为隐藏层维度），相似度矩阵计算为 $O(|A||B|D)$，对 $P_L$ 个含正例左对象排序为 $O(P_L|B|\log|B|)$，随后在批内完成对比损失、Anchor 正则与反向传播。训练开销随轮数线性增长，早停机制可有效避免冗余轮次。
+\item \textbf{GBDT 推理与 Platt 校准：} 记候选数为 $n$、特征维数为 $m$、迭代数为 $B_{\mathrm{tree}}=200$、最大树深为 $d_{\max}=5$，则直方图建树开销可概括为 $O(B_{\mathrm{tree}}nm\,c_{\mathrm{hist}})$，单次推理为 $O(nB_{\mathrm{tree}})$，Platt 映射为 $O(n)$。
+\item \textbf{并集去重与远程 Pair-UDF 复核：} 将 $N_{\mathrm{req}}$ 条逻辑复核记录去重为 $|R_{\cup}|$ 条唯一候选对的期望时间为 $O(N_{\mathrm{req}})$、空间为 $O(|R_{\cup}|)$。实际运行耗时与 Token 成本主要由远程接口并发度、网络延迟及失败重试决定，不能仅由本地渐进复杂度推算。对大小为 $S$ 字节的输出文件计算 SHA-256 的开销为 $O(S)$。
+\end{itemize}
+
+从误差传播角度看，系统错误主要集中在四个环节：（1）表示误差，即真实匹配在校准空间中距离仍不够近；（2）候选截断误差，即真实匹配被 Top-$k$ 名额或相似度缺口滤除；（3）自动分流误差，即候选被概率路由器错误自动接受或自动拒绝；（4）复核误差，即 Pair-UDF 语义误判、接口异常或缓存作用域错误。此外，双阈值路由天然存在自动覆盖率与复核工作量之间的权衡：放宽自动接受或拒绝阈值虽能减少复核量，却会抬高自动区误连或漏召风险，必须依托验证集上的统计风险上界加以约束。
+
+\section{误差预算与可观测性}\label{ux8befux5deeux9884ux7b97ux4e0eux53efux89c2ux6d4bux6027}
+
+为便于定位各阶段误差来源，系统遵循“先记录状态、后聚合指标”的原则：候选层记录真值覆盖标记，决策层记录校准概率、阈值与路由分区，复核层记录逻辑请求、并集去重命中、实际调用、Token 消耗、延迟与异常状态。最小记录字段与误差映射关系见表~\ref{tbl:4-1}。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1800}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2200}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.1900}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2100}}@{}}
+\caption{误差位置、状态转移与最小日志字段}\label{tbl:4-1}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+误差位置
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+状态转移
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+主要记录字段
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+对最终指标的影响
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+典型修复方向
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\multicolumn{5}{c}{表~\ref{tbl:4-1}（续） 误差位置、状态转移与最小日志字段} \\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+误差位置
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+状态转移
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+主要记录字段
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+对最终指标的影响
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+典型修复方向
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+表示误差 & 真值对相似度不足 & 原始与校准相似度、检索名次 & 候选召回下降 & 校准训练、特征或归一化检查 \\
+候选截断 & 真值对未进入 Top-$k$ 或缺口 & Top-$k$、缺口阈值、名次、候选标记 & 限制端到端召回上界 & 扩大候选预算或改进索引 \\
+自动分流 & 候选被错误接受或拒绝 & 校准概率、低/高阈值、路由决策 & 影响精确率或召回率 & 概率校准、LTT 阈值与分布检查 \\
+复核执行 & Pair-UDF 误判、异常或缓存错误 & 逻辑请求、并集、命中、调用、状态 & 影响复核结果与开销 & 提示词/模型升级、异常与版本管理 \\
+\end{longtable}
+
+据此可以将端到端误差预算显式分解。设真值集合为 $J^*$，候选集合为 $C$，自动接受输出集合为 $\hat{J}_{\mathrm{auto}}$，复核确认输出集合为 $\hat{J}_{\mathrm{udf}}$。候选阶段的不可恢复漏失为 $J^*\setminus C$，进入候选但最终漏失的真值为 $(J^*\cap C)\setminus(\hat{J}_{\mathrm{auto}}\cup \hat{J}_{\mathrm{udf}})$，最终误连集合为 $(\hat{J}_{\mathrm{auto}}\cup \hat{J}_{\mathrm{udf}})\setminus J^*$。在真实 LLM 与 VLM 复核设置下，$\hat{J}_{\mathrm{udf}}$ 直接体现外部大模型的语义判定误差与重试开销。所有运行日志仅用于事后分析与曲线复绘，不参与模型训练或阈值选择。图~\ref{fig:ch5-cluster-error} 展示了命题~\ref{prop:5-1-cluster-eb} 刻画的左实体簇级相关性结构以及端到端四层误差传播分解链条。
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figure/v3/fig_ch5_cluster_error.pdf}
+\caption{左实体簇级统计相关性结构与端到端四层误差传播预算链条。}\label{fig:ch5-cluster-error}
+\end{figure}
+
+\section{与直接基线的比较矩阵}\label{sec:4-7-baselines}
+
+为保证横向对比公平，本文将所有直接基线置于同一对象快照、同一真值口径与同一五分片防泄漏划分下运行，共设置五组递进对照。第一组为表示校准消融对照，对比冻结原始嵌入、无残差 MLP、静态负例、无早停、无 Anchor 正则、完整向量级 Anchor 校准以及转导式泄漏反例，并在 Pet 负例池污染实验上单独检验可选 PN 去偏的适用边界。第二组为检索扩展对照，比较精确相似度矩阵检索与原生 FAISS HNSW 在不同 $\mathrm{efSearch}$ 与向量规模下的近邻召回、建图耗时与查询延迟。第三组为统计路由对照，在同一只读真实大模型缓存下依次对比全量复核（B0）、纯原始特征经验路由（B1）、总体分母双阈值代理级联（Pop-FPR Cascade）、左实体簇级 Empirical-Bernstein 直接选点（簇级 EB）以及本文微观固定网格 FDR/FNR-LTT 路由。第四组为在线偏移对照，比较静态冻结阈值与在线 ACI 分支在困难负例重排与强特征扰动流下的复核率与自动区条件错误率。第五组为本地强监督外部基线，在三大文本基准上引入同 $\mathcal{D}_{\mathrm{fit}}$ 数据微调的本地交叉编码器（MiniLM Cross-Encoder），以全面刻画本地小模型微调与大模型统计风险级联之间的质量—延迟—成本边界。
+
+\section{本章小结}
+
+本章围绕概率校准、统计风险分流与可复现执行构建了非结构化数据连接的下游决策方法。首先，设计了面向自然候选分布的 7 维（视觉 5 维）可解释候选特征及 GBDT 配合 Platt 的概率校准流程。其次，剖析了总体分母 FPR 在极度类不平衡候选集上的分母错配问题，提出基于事前固定 101 点网格与 Bonferroni Clopper--Pearson 检验的 FDR/FNR-LTT 联合风险控制定理，并补充左实体簇级 Empirical--Bernstein 风险上界与在线 ACI 控制分支。最后，明确了四层递进评价体系、标签盲多策略并集复核流程、计算复杂度与误差预算分解以及五组递进基线设置。第六章将在文本与视觉公开基准及既有真实模型缓存上对第四章与本章方法开展系统实验评估。
+
+\chapter{系统实现与综合实验评估}\label{chap:experiments}
+
+本章分别检验三个问题：校准能否提高细粒度视觉召回，自动分流能否控制目标风险，以及节省复核成本时是否损失端到端质量。候选召回以全部真匹配为分母，端到端评价把候选生成阶段漏掉的正例也计入漏检。
+
+\section{实验环境、数据集与防泄漏协议}\label{sec:v4-protocol}
+实验使用 Python、PyTorch、scikit-learn、Transformers、NumPy 与 faiss-cpu。文本使用 BGE，图像使用冻结的 CLIP ViT-B/32。文本基准分别考察文献实体对齐、语义复述和商品实体匹配。Pet 与 CUB-200-2011\textsuperscript{\hyperref[ref:88]{[88]}} 将同品种的不同图像视作匹配，先按品种将图像互斥分至两侧，再划分对象。CUB 共 200 类、11,788 张图像。表~\ref{tab:v4-design} 与表~\ref{tab:v4-split-sizes} 给出职责与规模。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{五分片职责与可调参数}\label{tab:v4-design}
+\begin{tabular}{lll}
+\toprule
+分片 & 用途 & 确定的量\\
+\midrule
+$\mathcal D_{\text{fit}}$ & 归纳式挖掘、拟合残差网络与分类器 & 网络参数与决策树\\
+$\mathcal D_{\text{es}}$ & 监控 R@10 & 最佳训练轮次\\
+$\mathcal D_{\text{platt}}$ & 自然候选概率校准 & 逻辑回归系数\\
+$\mathcal D_{\text{val}}$ & 检验固定网格 & 拒绝和接受阈值\\
+$\mathcal D_{\text{test}}$ & 评估既定配置 & 不调参\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{五分片对象规模（左/右）及 CUB 同品种真值对数}\label{tab:v4-split-sizes}
+\begin{tabular}{lrrrrr}
+\toprule
+数据集 & 拟合 & 早停 & 概率校准 & 路由验证 & 盲测\\
+\midrule
+DBLP--ACM & 1155/1119 & 152/181 & 168/133 & 334/315 & 231/220\\
+PAWS & 1200/1200 & 144/168 & 156/132 & 1500/1500 & 1500/1500\\
+Walmart--Amazon & 926/2124 & 157/357 & 138/324 & 131/345 & 156/353\\
+Pet & 814/814 & 99/125 & 123/97 & 222/222 & 222/222\\
+CUB-200 & 1189/1191 & 1185/1188 & 1183/1184 & 1178/1180 & 1139/1171\\
+CUB 同类对 & 7090 & 7052 & 7023 & 6974 & 6698\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+
+离线消融使用种子 $\{11,29,47,83,101\}$，报告均值，离散程度用样本标准差表示。任意两分片的左对象、右对象及候选对均无交集。真实复核采用 DeepSeek 系列模型\textsuperscript{\hyperref[ref:86]{[86]}}，文本成本及配置见表~\ref{tab:v4-text} 和表~\ref{tab:v4-config}。采集时 OpenAI 客户端设为 \texttt{max\_retries=0}，响应以 JSONL 持久化，预测经 SHA-256 锁定，测试标签仅在最终计分函数中读取一次。离线对比只读复用判定，缺失即终止。净用量按每对最后一次有效解析计，累计用量另列。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{文本全量复核与微观 LTT 的逻辑用量（$\alpha=0.05$）}\label{tab:v4-text}
+\begin{tabular}{lrrrr}
+\toprule
+数据集 & 全量对数 & 复核对数 & 全量 Token & 复核 Token\\
+\midrule
+DBLP--ACM & 2310 & 201 & 323815 & 27805\\
+PAWS & 15000 & 3192 & 1712486 & 363284\\
+Walmart--Amazon & 1560 & 1560 & 236140 & 236140\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{校准与真实复核配置}\label{tab:v4-config}
+\begin{tabular}{lp{.76\linewidth}}
+\toprule
+模块 & 配置\\
+\midrule
+空间校准 & 批大小 128，温度 0.12，困难负例数 24，最多 30 轮，早停耐心值 5，完整配置的锚定系数为 0.5。\\
+文本复核 & deepseek-chat，共 18,870 个唯一候选。不同策略复用同一对的判定。\\
+视觉复核 & deepseek-flash，种子 11，图像最长边 384 像素，温度为零，输出上限调至 8,192。初期长度截断等排查涉及 1,056 条记录（1,054 条无效响应及 2 条探测）。本文方法累计 5,304 次计量调用、3,149,717 Token，去重后 2,115 对有效判定消耗 1,258,925 Token。\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+
+表~\ref{tab:v4-leakage-diagnostic} 区分了两种泄漏途径。按候选对切分不能排除同一实体跨集合复用。即使不使用留出标签，转导式负例池也会把未来对象引入训练。反例中的召回降低说明信息越界并不必然使分数升高，关键在于它改变了归纳评估的条件。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{对象隔离和负例池的防泄漏诊断}\label{tab:v4-leakage-diagnostic}
+\begin{tabular}{lllr}
+\toprule
+数据集 & 设置 & 跨分片对象暴露 & 测试 R@10\\
+\midrule
+Pet & 转导式 & 挖掘时可见留出右对象 & 0.6695\\
+Pet & 归纳式 & 仅见拟合分片 & 0.7146\\
+DBLP--ACM & 旧候选对划分 & 训练与盲测左/右对象重叠 992/978 & --\\
+DBLP--ACM & 实体隔离 & 左、右对象交集均为空 & 1.0000\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+\FloatBarrier
+\section{空间校准、消融与跨数据集留类泛化}\label{sec:v4-calibration}
+
+\subsection{候选覆盖与 Pet 单因素消融}
+表~\ref{tab:v4-coverage} 显示，在当前候选库内，三个文本基准的冻结表示已覆盖全部真匹配。视觉端仍有较大提升空间。锁定配置的 Pet 召回是五种子均值，不能用它替代单一种子的复核分母。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{同一五分片下的候选召回与冻结配置}\label{tab:v4-coverage}
+\begin{tabular}{lrrr}
+\toprule
+数据集 & 原始 R@10 & 校准 R@10 & 配置\\
+\midrule
+DBLP--ACM & 1.0000 & 1.0000 & 锁定端点\\
+PAWS & 1.0000 & 1.0000 & 锁定端点\\
+Walmart--Amazon & 1.0000 & 1.0000 & 向量锚定\\
+Pet & 0.4955 & $0.6979\pm0.0040$ & 锁定端点（启用去偏）\\
+Pet & 0.4955 & 0.7146 & 纯向量锚定\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+如图~\ref{fig:pet-recall} 所示，主要召回增益来自冻结表示之上的空间校准。图~\ref{fig:pet-drift} 将每次训练作为一个观察点，无锚定时相同召回附近的漂移更大。
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.86\linewidth]{figure/v4/fig_v4_pet_recall.pdf}
+\caption{Pet 冻结表示、锁定配置和纯向量锚定的五种子平均召回}\label{fig:pet-recall}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.86\linewidth]{figure/v4/fig_v4_pet_drift.pdf}
+\caption{Pet 各训练配置的测试召回与漂移，每点对应一次训练}\label{fig:pet-drift}
+\end{figure}
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.86\linewidth]{figure/v4/fig_v4_pet_loss.pdf}
+\caption{Pet 锁定配置的五种子训练损失，曲线终点由早停决定}\label{fig:pet-loss}
+\par\smallskip\begin{minipage}{.96\linewidth}\small
+图~\ref{fig:pet-loss} 中，训练损失总体上升，轮次间有明显波动。每轮动态重挖可能选出更难的负例，参数偏离零初始化的恒等映射后，Anchor 正则项也会从零抬升。两者均可推高总损失。早停依据独立分片 $\mathcal{D}_{\mathrm{es}}$ 上的 R@10 峰值选择模型，因此各条曲线的终止轮次不同。
+\end{minipage}
+\end{figure}
+
+五分片 Pet 消融结果见表~\ref{tab:v4-pet-ablation} 与图~\ref{fig:v4-pet-ablation}。在相同五分片与检索深度下，Vector Anchor 的 R@10 为 0.7146，高于启用 PN 去偏的既有锁定端点 0.6979。该差异与 PN 噪声消融的洁净池结果一致，因此本章洁净池主配置关闭 PN 去偏。相对冻结 CLIP 的 0.4955，纯向量锚定提高 21.91 个百分点。0.6979 为锁定配置的五种子均值，真实 VLM 对比仅使用其中种子 11 的预测（R@10 为 0.6967）。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Pet 五分片单因素消融（测试集五种子均值）}\label{tab:v4-pet-ablation}
+\begin{tabular}{lrrrrrrr}
+\toprule
+方法 & R@1 & R@3 & R@5 & R@10 & R@20 & 平均漂移 & 最大漂移\\
+\midrule
+完整残差 & 0.1290 & 0.3455 & 0.5126 & 0.7146 & 0.8656 & 0.0368 & 0.1039\\
+无残差 MLP & 0.0701 & 0.1677 & 0.2323 & 0.3517 & 0.4962 & 0.9636 & 1.0435\\
+固定负例 & 0.1260 & 0.3348 & 0.4895 & 0.6941 & 0.8502 & 0.0711 & 0.1600\\
+无早停 & 0.1261 & 0.3399 & 0.4892 & 0.6854 & 0.8375 & 0.1182 & 0.2562\\
+无 Anchor & 0.1272 & 0.3326 & 0.4878 & 0.6851 & 0.8366 & 0.2905 & 0.4348\\
+转导式（反例） & 0.1230 & 0.3243 & 0.4716 & 0.6695 & 0.8317 & 0.0439 & 0.1335\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}最大漂移先在每次运行内取最大值，再跨种子平均。转导式负例池仅作泄漏反例。\end{minipage}
+\end{table}
+
+
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.98\linewidth]{figure/thesis/fig5-v2-pet-ablation.png}
+\caption{Pet 五分片单因素候选召回消融。}\label{fig:v4-pet-ablation}
+\end{figure}
+
+移除残差后 R@10 下降至 0.3517，平均漂移达到 0.9636。保留残差但移除锚定时，平均漂移也从 0.0368 增至 0.2905。固定负例与取消早停均降低了平均召回。表~\ref{tab:v4-pet-held} 进一步考察迁移到未参与训练的品种时几何约束的作用。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Pet 留品种泛化（每折对应一个种子，共五组）}\label{tab:v4-pet-held}
+\begin{tabular}{lrrr}
+\toprule
+方法 & 可见 R@10 & 未见 R@10 & 未见平均漂移\\
+\midrule
+Raw CLIP      & 0.5225 $\pm$ 0.0116 & 0.6677 $\pm$ 0.0567 & 0.0000 $\pm$ 0.0000 \\
+无 Anchor     & 0.6804 $\pm$ 0.0608 & 0.7841 $\pm$ 0.0665 & 0.2278 $\pm$ 0.0578 \\
+Vector Anchor & 0.7251 $\pm$ 0.0230 & 0.8150 $\pm$ 0.0536 & 0.0371 $\pm$ 0.0066 \\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}表内为五组均值与样本标准差。每折留出 7 至 8 个品种（共 5 折，每折对应一个随机种子）。相对无 Anchor，Vector Anchor 将未见品种平均余弦漂移压缩 83.7\%（双侧配对 t 检验 $p=6.17\times10^{-5}$），可见品种 R@10 显著提升 +4.47 pp（$p=0.0335$），未见品种 R@10 提升 +3.09 pp（$p=0.0554$，边缘显著，未达到 0.05 水平）。\end{minipage}
+\end{table}
+
+\subsection{CUB-200-2011 细粒度视觉跨数据集验证}
+CUB-200-2011 提供跨数据集细粒度视觉验证。表~\ref{tab:v4-cub-five} 报告五分片候选召回，图~\ref{fig:v4-cub-eval} 汇总召回与留类漂移。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{CUB-200-2011 五分片候选召回消融}\label{tab:v4-cub-five}
+\begin{tabular}{lrrrrrr}
+\toprule
+方法 & R@1 & R@3 & R@5 & R@10 & R@20 & 平均漂移\\
+\midrule
+Raw CLIP & 0.0676 & 0.1675 & 0.2404 & $0.3501\pm0.0000$ & 0.4654 & 0.0000\\
+无残差 MLP & 0.0371 & 0.0882 & 0.1266 & $0.1927\pm0.0111$ & 0.2807 & 0.9897\\
+w/o Anchor & 0.0828 & 0.2116 & 0.3020 & $0.4328\pm0.0487$ & 0.5640 & 0.2561\\
+Vector Anchor & 0.0887 & 0.2315 & 0.3353 & $0.4791\pm0.0102$ & 0.6137 & 0.1122\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}各项为五种子均值，R@10 另列样本标准差。向量锚定较 Raw CLIP 提升 12.90 个百分点，较无锚定降低平均漂移 56.2\%。\end{minipage}
+\end{table}
+
+
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{CUB-200-2011 五折留类泛化}\label{tab:v4-cub-unseen}
+\begin{tabular}{lrrr}
+\toprule
+方法 & 可见 R@10 & 未见 R@10 & 未见平均漂移\\
+\midrule
+Raw CLIP & $0.3562\pm0.0104$ & $0.5011\pm0.0802$ & $0.0000\pm0.0000$\\
+w/o Anchor & $0.4832\pm0.0170$ & $0.5796\pm0.0766$ & $0.3670\pm0.0846$\\
+Vector Anchor & $0.4900\pm0.0147$ & $0.5845\pm0.0786$ & $0.1007\pm0.0282$\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}均值与 $\pm$ 后的样本标准差按 25 个折与种子组合计算。Raw CLIP 每折的确定性结果对五个种子重复记入。25 个组合不作为独立检验样本。按列顺序，向量锚定相对无锚定的双侧配对 $t$ 检验先在每个种子内平均五折（$n=5$），$p$ 分别为 0.0876、0.3176、$4.53\times10^{-5}$。若在每折内先平均五种子（$n=5$），对应 $p$ 为 0.0520、0.1917、$1.43\times10^{-4}$。\end{minipage}
+\end{table}
+
+
+
+表~\ref{tab:v4-cub-unseen} 的五折划分将 200 个品种互斥分为每折 160 个可见和 40 个未见品种。可见对象内再使用独立的训练与早停分片，并以可见验证分片评估；未见品种仅用于测试。相对无锚定，可见和未见召回均值略高，差异均未达显著水平。按种子配对的未见召回差值 95\% 置信区间为 $[-0.0070,0.0169]$，仍不能排除轻微下降。相对 Raw CLIP，未见召回由 0.5011 提升至 0.5845。向量锚定较无锚定降低未见漂移 72.6\%。种子 11 校准后的 CUB 向量接入 FAISS HNSW 时，$\texttt{efSearch}=64$ 的 R@10 为 0.4851，与精确检索 100\% 一致，单查询延迟为 0.0040 ms。
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figure/v4/fig_v4_cub200_eval.pdf}
+\caption{CUB-200-2011 五分片召回、五折留类泛化与未见品种几何漂移。}\label{fig:v4-cub-eval}
+\end{figure}
+
+\subsection{负例池污染与可选去偏的边界}
+仅在拟合分片移除部分已知正例，每个有正例的查询至少保留一个正例。被移除的同品种对象能够参与困难负例挖掘。表~\ref{tab:v4-pn-noise} 报告真实掩盖正例进入首轮 Top-24 困难负例的比例，以及 PN 配置相对纯 Vector Anchor 的 R@10 配对差异。即使掩盖 30\% 的训练正例，首轮困难负例中真实假负例比例仍仅为 0.99\%。高相似度降权因此可能同时削弱大量真困难负例的梯度。该解释与各档差值方向一致，但污染率不足以检验高污染场景。在洁净池及常规低污染率下，PN 配置未改善 R@10，故默认关闭；该结论不排除其在更高真实污染率场景中的适用性。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Pet 正例掩盖与首轮困难负例污染}\label{tab:v4-pn-noise}
+\begin{tabular}{lrrr}
+\toprule
+掩盖率 & 实际污染 & $\gamma=0.5$ 差值（$p$） & $\gamma=0$ 差值（$p$）\\
+\midrule
+0\% & 0.00\% & $-0.01667$（0.00999） & $-0.01261$（0.06634）\\
+10\% & 0.34\% & $-0.02312$（0.00526） & $-0.01847$（0.00425）\\
+20\% & 0.66\% & $-0.00105$（0.86883） & $-0.00856$（0.12929）\\
+30\% & 0.99\% & $-0.01111$（0.13507） & $-0.00601$（0.35969）\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}差值为相同掩盖率下 PN 相对纯向量锚定的测试 R@10 变化。括号内为五种子双侧配对检验结果。\end{minipage}
+\end{table}
+
+
+
+\FloatBarrier
+\section{统计风险路由、簇级审计与强漂移对照}\label{sec:v4-routing}
+
+\subsection{在线反馈在不同偏移强度下的作用}
+表~\ref{tab:v4-static} 的基准流在后段重排高分困难负例，保留原有特征。Pet 上 ACI 的自动区错误率标准差从 0.0428 增至 0.0634。在没有特征扰动的前段，表~\ref{tab:v4-aci} 也显示在线更新会增加复核，条件错误率未见下降。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{困难负例重排流的累计自动区错误率（五种子均值与样本标准差）}\label{tab:v4-static}
+\begin{tabular}{lrr}
+\toprule
+数据集 & 静态阈值 & 在线 ACI\\
+\midrule
+DBLP--ACM & $0.0009\pm0.0000$ & $0.0009\pm0.0000$\\
+PAWS & $0.0012\pm0.0000$ & $0.0015\pm0.0000$\\
+Pet & $0.2004\pm0.0428$ & $0.2043\pm0.0634$\\
+\bottomrule
+\end{tabular}
+
+\end{table}
+
+强漂移实验按左对象随机等分测试流。前段正常检索，后段在校准后的左向量各维加入标准差 0.05 的高斯噪声，重新归一化并检索。平均预测概率由 0.3158 降至 0.0002，而候选真实匹配率由 0.4166 降至 0.3710。每批 50 对，自动判定完成后才反馈错误。指标为自动决策子集内的条件错误率 $\mathrm{errors}/\mathrm{auto}$，分子包括误接和误拒，分母排除复核对，与两个单侧风险分母均不同。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Pet 强漂移前后的复核率与自动区条件错误率}\label{tab:v4-aci}
+\begin{tabular}{lrrrr}
+\toprule
+方法 & 前段复核率 & 前段错误率 & 后段复核率 & 后段错误率\\
+\midrule
+静态冻结 LTT & 0.9616 & 0.2338 & 0.0000 & 0.3710\\
+ACI，$\gamma=0.01$ & 0.9701 & 0.2626 & 0.6396 & 0.3686\\
+ACI，$\gamma=0.02$ & 0.9726 & 0.2597 & 0.8468 & 0.3712\\
+ACI，$\gamma=0.05$ & 0.9832 & 0.2564 & 0.9640 & 0.3267\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}复核率为五种子均值。条件错误率先分种子计算，再对自动区非空的种子等权平均。后段 $\gamma=0.05$ 有三个有效种子，其他各列配置均为五个。\end{minipage}
+\end{table}
+
+图~\ref{fig:v4-routing-comparison} 显示，静态阈值在后段将复核率降至 0.0000，自动区错误率达到 0.3710。ACI 在 $\gamma=0.05$ 时将复核率提高至 0.9640，错误率降至 0.3267。此时自动区极小，且有效种子发生变化。这一结果体现了复核成本与剩余风险的权衡，不能解释为恢复了原有风险保证。
+
+\subsection{候选对选点与左实体簇级审计}
+表~\ref{tab:v4-eb} 对比微观 FDR/FNR-LTT 与左实体簇级 Empirical--Bernstein（EB）直接选点。总体端点风险以测试分片候选对为单位，簇级界以唯一左实体为独立单元。其 Bonferroni 校正尾项为 $7\ln(2/\delta')/[3(N_L-1)]$，在 DBLP--ACM、Pet 和 Walmart--Amazon 分别为 0.0630、0.0950、0.1615，均高于 $\alpha=0.05$，因而双侧自动区回退为全复核。在 DBLP--ACM 上，微观 LTT 在 $\alpha=0.10$ 时启用自动接受，测试 FDR 为 6.25\%。同一风险水平下，簇级 EB 也可激活，ReviewRate 为 6.10\%、F1 为 0.9695。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{左实体簇级 EB 与微观 LTT 直接选点对照}\label{tab:v4-eb}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+数据集 & $N_L$ & 空簇比 & 尾项 & 方法/$\alpha$ & 复核率 & FDR & FNR & F1\\
+\midrule
+DBLP--ACM & 334 & 20.36\% & 0.0630 & LTT/0.05 & 8.70\% & 0.0000 & 0.0113 & 0.9695\\
+DBLP--ACM & 334 & 20.36\% & 0.0630 & EB/0.05 & 100.00\% & 0.0000 & 0.0000 & 0.9672\\
+DBLP--ACM & 334 & 20.36\% & 0.0630 & LTT/0.10 & 0.26\% & 0.0625 & 0.0395 & 0.9497\\
+DBLP--ACM & 334 & 20.36\% & 0.0630 & EB/0.10 & 6.10\% & 0.0364 & 0.0113 & 0.9695\\
+PAWS & 1500 & 54.53\% & 0.0140 & LTT/0.05 & 21.28\% & 0.0000 & 0.0211 & 0.4473\\
+PAWS & 1500 & 54.53\% & 0.0140 & EB/0.05 & 20.75\% & 0.0000 & 0.0527 & 0.4429\\
+PAWS & 1500 & 54.53\% & 0.0140 & LTT/0.10 & 20.37\% & 0.0000 & 0.0693 & 0.4403\\
+PAWS & 1500 & 54.53\% & 0.0140 & EB/0.10 & 18.80\% & 0.0000 & 0.1370 & 0.4344\\
+Walmart--Amazon & 131 & 41.98\% & 0.1615 & LTT/0.05 & 100.00\% & 0.0000 & 0.0000 & 0.9302\\
+Walmart--Amazon & 131 & 41.98\% & 0.1615 & EB/0.05 & 100.00\% & 0.0000 & 0.0000 & 0.9302\\
+Walmart--Amazon & 131 & 41.98\% & 0.1615 & LTT/0.10 & 100.00\% & 0.0000 & 0.0000 & 0.9302\\
+Walmart--Amazon & 131 & 41.98\% & 0.1615 & EB/0.10 & 100.00\% & 0.0000 & 0.0000 & 0.9302\\
+Pet & 222 & 0.00\% & 0.0950 & LTT/0.05 & 95.97\% & 0.0000 & 0.0187 & --\\
+Pet & 222 & 0.00\% & 0.0950 & EB/0.05 & 100.00\% & 0.0000 & 0.0000 & --\\
+Pet & 222 & 0.00\% & 0.0950 & LTT/0.10 & 89.81\% & 0.0000 & 0.0542 & --\\
+Pet & 222 & 0.00\% & 0.0950 & EB/0.10 & 100.00\% & 0.0000 & 0.0000 & --\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}空簇指无正例簇。FDR 为自动接受中误接占比，FNR 为全部候选正例中误拒占比。空接受区按约定记零。Pet 仅比较离线路由，未对不同策略补做视觉复核。\end{minipage}
+\end{table}
+
+PAWS 有 54.53\% 左实体簇没有正例，按簇等权宏平均会稀释含正例簇的损失。直接簇级选点的测试 Reject FNR 因而达到 0.0527（$\alpha=0.05$）和 0.1370（$\alpha=0.10$），超过目标风险。结果支持采用微观 LTT 选点并辅以宏观簇级 EB 审计，而非以簇级界单独替代微观控制。
+
+\FloatBarrier
+\section{真实缓存端到端强基线与系统扩展}\label{sec:v4-e2e}
+
+表~\ref{tab:v4-real-routing} 报告只读 DeepSeek 缓存上的真实端到端对比。总体分母双阈值代理级联在此称为 Pop-FPR Cascade，不代表官方 LOTUS 实现。各远程复核策略共享判定，本地交叉编码器独立推理。Pop-FPR Cascade 在低风险目标下出现明显 Accept FDR 失控；微观 LTT 以更保守的复核覆盖换取可审计风险控制。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{2pt}
+\caption{文本真实复核端到端质量与成本（$\alpha=0.05$）}\label{tab:v4-real-routing}
+\begin{tabular}{llrrrrrrr}
+\toprule
+数据集 & 方法 & 精确率 & 召回率 & F1 & 复核率 & 节省率/延迟 & FDR & FNR\\
+\midrule
+DBLP--ACM & 全复核 B0 & 0.9365 & 1.0000 & 0.9672 & 100.00\% & 0.00\% & -- & --\\
+DBLP--ACM & 原始特征 B1 & 0.9358 & 0.9887 & 0.9615 & 2.03\% & 97.97\% & -- & --\\
+DBLP--ACM & Cross-Encoder & 0.9564 & 0.9910 & 0.9733 & 0.00\% & 本地(0.562~ms) & -- & --\\
+DBLP--ACM & Pop-FPR Cascade & 0.6567 & 0.9944 & 0.7910 & 1.69\% & 98.29\% & 34.33\% & 0.56\%\\
+DBLP--ACM & 簇级 EB & 0.9365 & 1.0000 & 0.9672 & 100.00\% & 0.00\% & 0.00\% & 0.00\%\\
+DBLP--ACM & 微观 LTT & 0.9511 & 0.9887 & 0.9695 & 8.70\% & 91.41\% & 0.00\% & 1.13\%\\
+PAWS & 全复核 B0 & 0.2932 & 0.9533 & 0.4485 & 100.00\% & 0.00\% & -- & --\\
+PAWS & 原始特征 B1 & 0.2935 & 0.9367 & 0.4470 & 21.44\% & 78.56\% & -- & --\\
+PAWS & Cross-Encoder & 0.2036 & 0.9952 & 0.3380 & 0.00\% & 本地(0.459~ms) & -- & --\\
+PAWS & Pop-FPR Cascade & 0.2669 & 0.9051 & 0.4122 & 16.11\% & 83.92\% & 82.33\% & 5.57\%\\
+PAWS & 簇级 EB & 0.2932 & 0.9051 & 0.4429 & 20.75\% & 79.31\% & 0.00\% & 5.27\%\\
+PAWS & 微观 LTT & 0.2942 & 0.9322 & 0.4473 & 21.28\% & 78.79\% & 0.00\% & 2.11\%\\
+Walmart--Amazon & 全复核 B0 & 0.9756 & 0.8889 & 0.9302 & 100.00\% & 0.00\% & -- & --\\
+Walmart--Amazon & 原始特征 B1 & 0.9872 & 0.8556 & 0.9167 & 10.51\% & 89.49\% & -- & --\\
+Walmart--Amazon & Cross-Encoder & 0.8973 & 0.9311 & 0.9137 & 0.00\% & 本地(0.634~ms) & -- & --\\
+Walmart--Amazon & Pop-FPR Cascade & 0.4865 & 1.0000 & 0.6545 & 0.77\% & 99.21\% & 51.35\% & 0.00\%\\
+Walmart--Amazon & 簇级 EB & 0.9756 & 0.8889 & 0.9302 & 100.00\% & 0.00\% & 0.00\% & 0.00\%\\
+Walmart--Amazon & 微观 LTT & 0.9756 & 0.8889 & 0.9302 & 100.00\% & 0.00\% & 0.00\% & 0.00\%\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}节省率以全量复核有效 Token 为基准。Cross-Encoder 在相同 $\mathcal{D}_{\mathrm{fit}}$ 上用 CUDA 微调，远程 Token 为零，括号内为本地单对推理延迟。B1 使用原始特征的经验路由。横线表示不适用或未记录。三项微观 LTT 均未激活接受侧，FDR 按空集约定为零。\end{minipage}
+\end{table}
+
+
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=\linewidth]{figure/v4/fig_v4_routing_comparison.pdf}
+\caption{真实缓存路由基线及 Pet 强漂移流下的复核与自动区条件错误率。}\label{fig:v4-routing-comparison}
+\end{figure}
+
+综合表~\ref{tab:v4-real-routing} 的三大文本基准结果，可以清晰界定本地微调小模型与大模型统计风险级联之间的适用边界。在字段结构规整、领域标注充足且分布平稳的学术实体对齐任务（DBLP-ACM）上，本地微调 MiniLM Cross-Encoder 以 0.562~ms/pair 的低延迟和零远程 Token 成本取得 0.9733 的最高 F1，略高于全量 LLM（0.9672）与本文微观 LTT（0.9695），体现出显著的吞吐与经济优势。然而，一旦面对强词序对抗干扰或细粒度属性歧义，本地小模型的泛化短板便迅速暴露：在 PAWS 对抗句对上，微调 Cross-Encoder 的精确率骤降至 0.2036（F1 跌至 0.3380），而本文微观 LTT 依托大模型复核保持 0.4473 的 F1 并节省 78.79\% 有效 Token；在 Walmart-Amazon 商品匹配上，微调 Cross-Encoder 的 F1 为 0.9137，而本文方法因验证支撑量不足自动触发安全回退，以零质量损失守住 0.9302 的最高 F1。与此同时，总体分母代理级联（Pop-FPR Cascade）虽在表面上压低了复核率，但在三项基准上均遭遇严重的自动接受假发现率失控（34.33\%、82.33\% 与 51.35\%），导致端到端 F1 大幅下滑至 0.7910、0.4122 与 0.6545。总体而言，DBLP-ACM 与 PAWS 的真实缓存端到端结果分别为 $\mathrm{F1}=0.9695$ 与 $0.4473$，净有效 Token 分别节省 91.41\% 与 78.79\%；Walmart-Amazon 在保守回退下保持 $\mathrm{F1}=0.9302$。
+
+DBLP--ACM 的配对自助法\textsuperscript{\hyperref[ref:87]{[87]}}按候选对重采样，LTT 相对 B0 的 F1 差值 95\% 区间为 $[-0.0094,0.0141]$。PAWS 对应区间为 $[-0.0064,0.0032]$。同一查询下的候选相关，该区间仅作描述性参考。
+
+Pet 的视觉复核覆盖两种策略合计 2,920 个唯一图像对。B0 的 2,220 对中有 1,415 对与本文方法共享。按全测试集 1,332 个真匹配计分，B0 的 F1 为 0.5331，本文方法 F1 为 0.6540，净有效 Token 节省 6.78\%。候选内 F1 为 0.8094。候选内计分遗漏了候选生成阶段的 404 个漏检，因而高估了完整流程的 F1。表~\ref{tab:v4-system-summary} 汇总了不同场景的质量与成本。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{核心端到端结果与近似检索接入汇总}\label{tab:v4-system-summary}
+\begin{tabular}{lrrp{.26\linewidth}}
+\toprule
+数据集/设置 & 质量指标 & 节省率/延迟 & 说明\\
+\midrule
+DBLP--ACM & F1=0.9695 & 91.41\% & 真实缓存复核\\
+PAWS & F1=0.4473 & 78.79\% & 真实缓存复核\\
+Walmart--Amazon & F1=0.9302 & 0.00\% & 保守全复核回退\\
+Oxford--IIIT Pet & F1=0.6540 & 6.78\% & 冻结 VLM 端点\\
+CUB HNSW，$\texttt{efSearch}=64$ & R@10=0.4851 & 0.0040 ms/query & 种子 11 固定端点，相对精确检索无损\\
+\bottomrule
+\end{tabular}\end{table}
+
+\subsection{真实预测案例与误差来源}
+表~\ref{tab:4c-cases} 选取五分片盲测集中的四对候选。种子固定为 11，微观 LTT 的目标风险为 $\alpha=0.05$。DBLP--ACM 与 PAWS 的自动拒绝阈值分别为 0.12 和 0.15，均未开启自动接受。仅复核区采用 DeepSeek 的判定。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{五分片盲测候选的实际路由与判定结果}\label{tab:4c-cases}
+\begin{tabular}{@{}lp{.14\linewidth}rp{.24\linewidth}p{.24\linewidth}@{}}
+\toprule
+数据集与对象对 & 路径及结果 & 匹配概率 & 左对象节选 & 右对象节选\\
+\midrule
+\shortstack[l]{DBLP--ACM\\(781, 597)} & 自动拒绝 FN & 0.07930 & transactional information systems - book review & transactional information systems : theory , algorithms \ldots\\
+\addlinespace
+\shortstack[l]{DBLP--ACM\\(942, 745)} & DeepSeek FP & 0.84285 & book review column；Karl Aberer & book reviews；Karl Aberer\\
+\addlinespace
+\shortstack[l]{DBLP--ACM\\(942, 526)} & 自动拒绝 TN & $7.59\times10^{-7}$ & book review column；Karl Aberer & influential papers；Ken Ross\\
+\addlinespace
+\shortstack[l]{PAWS\\(L-1283, R-1283)} & 自动拒绝 FN & 0.14594 & \ldots\ tried unsuccessfully to remove and open the vault & \ldots\ tried unsuccessfully to remove and open the safe\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+文献对 (781, 597) 的作者均为 Marc H. Scholl，年份均为 2001。两侧题名以相同的书名开头，左侧标明书评，右侧展开副标题。该真匹配的概率低于拒绝阈值，未进入复核。固定左对象 942 后，右对象 745 与其作者、年份相同且题名相近，DeepSeek 在复核时判为匹配，但基准标注为负例。换成右对象 526，题名和作者均不同，系统正确拒绝了该候选。
+
+PAWS 句对保留了相同的动作描述，主要差异是标点以及句末的 \textit{vault} 与 \textit{safe}。这对正例的匹配概率略低于 0.15，因而被自动拒绝。以上误判均发生在候选生成之后。相比之下，Pet 有 404 对真匹配未进入候选集，即使复核全部候选也无法找回。
+\FloatBarrier
+
+\section{近似索引扩展与适用范围}
+在 CUB 的同一组校准向量上，精确检索与 HNSW 的候选召回相同。为区分语义候选召回与索引近似误差，表~\ref{tab:v4-scale} 另以合成聚类向量进行规模测试。此处召回以精确近邻为真值，不能直接视作真实匹配覆盖率。
+
+\begin{table}[htbp]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{五十万合成向量上的检索开销（五次均值）}\label{tab:v4-scale}
+\begin{tabular}{lrrr}
+\toprule
+后端 & 建图时间（秒） & 单查询（毫秒） & 近邻召回率\\
+\midrule
+精确矩阵 & -- & 3.2831 & 1.0000\\
+HNSW（64） & 148.27 & 0.1998 & 0.9250\\
+HNSW（128） & 148.27 & 0.2977 & 0.9794\\
+HNSW（256） & 148.27 & 0.4027 & 0.9959\\
+\bottomrule
+\end{tabular}
+\par\smallskip\begin{minipage}{.97\linewidth}括号内为搜索宽度。三个宽度复用同一张图，建图成本只需承担一次。精确矩阵优先使用 CUDA，HNSW 在 CPU 上运行。\end{minipage}
+\end{table}
+
+搜索宽度为 256 时，精确矩阵与 HNSW 的平均查询延迟之比超过 8.1 倍。随着搜索宽度增大，查询访问更多邻居，召回逐渐接近精确搜索。对频繁更新或查询量较低的对象库，建图时间可能抵消查询节省。以上时间只覆盖向量检索，未包含编码和外部复核。
+
+\section{本章小结}
+
+五分片零重叠结果显示，向量级 Anchor 能提升细粒度视觉候选覆盖并显著压低未见品种几何漂移。PN 去偏消融表明，掩盖大量正例后首轮困难负例实际污染比例仍很低，去偏会削弱真困难负例信号。风险路由方面，微观 LTT 控制候选对级错误风险，簇级 EB 适合作宏观诊断；ACI 在强漂移后通过扩大复核区改善自动区条件错误率。真实缓存对照进一步显示总体 FPR 代理级联不能保证自动接受 FDR。以上结论分别对应表征泛化、风险审计与端到端成本三个研究问题。
+
+\chapter{总结与展望}\label{chap:conclusion}
+
+\section{工作总结与研究问题回答}
+本文围绕非结构化文本与图像对象的语义连接任务，针对预训练表示几何错位、数据复用泄漏以及极度类不平衡下的代理级联风险失控三类耦合问题，构建了“轻量残差空间校准—自然分布概率校准—统计风险受控路由”一体化框架，并在对象与候选对双零重叠的五分片协议与真实大模型复核账本上完成了系统验证。表~\ref{tab:v4-summary} 汇总了三个核心研究问题（RQ1--RQ3）的实证证据与对应结论。
+
+第一，针对 RQ1（表征校准与防遗忘泛化），本文在冻结通用编码器之上设计了末端线性层零初始化的轻量残差校准网络与维度无关向量级 Anchor 球面正则。零初始化机制保证了训练起点与原始嵌入空间严格恒等，在 BGE 召回已饱和的文本基准（DBLP-ACM、PAWS、Walmart-Amazon）上经独立早停自动保持零退化底线；在存在显著几何错位的细粒度视觉任务上，纯向量锚定将 Oxford-IIIT Pet 五分片 R@10 由冻结 CLIP 的 0.4955 提升至 0.7146（+21.91 个百分点；既有 VLM 锁定端点为 0.6979），将 CUB-200-2011 五分片 R@10 由 0.3501 提升至 0.4791（+12.90 个百分点）。五折留类实验进一步证实，向量级 Anchor 将 Pet 与 CUB-200-2011 的未见品种平均余弦漂移分别压缩 83.7\%（$p=6.17\times10^{-5}$）与 72.6\%（0.3670 降至 0.1007，$p=4.53\times10^{-5}$），在 CUB-200-2011 上未见品种 R@10 达到 0.5845（较冻结 CLIP 提升 8.34 个百分点，相对无锚定的微幅均值增益未达统计显著，$p=0.3176$）。此外，正例掩盖消融表明，即便掩盖 30\% 训练正例，首轮 Top-24 困难负例中的真实假负例占比仍仅为 0.99\%，揭示了逐负例 PN 去偏在洁净与常规低噪池上默认关闭的机理边界。
+
+第二，针对 RQ2（极度类不平衡下的统计风险受控分流），本文揭示了总体分母假阳性率（FPR）在稀疏正例候选集上的分母错配陷阱，提出了事前固定 101 点网格上的 Bonferroni Clopper-Pearson 联合风险路由方法（FDR/FNR-LTT），并辅以左实体簇级 Empirical-Bernstein（EB）宏平均审计界与在线 ACI 漂移分支。实证显示，总体分母代理级联在 DBLP-ACM、PAWS 与 Walmart-Amazon 上的测试 Accept FDR 分别失控至 34.33\%、82.33\% 与 51.35\%；微观 FDR/FNR-LTT 在 $\alpha=0.05$ 下自动关闭三者的接受侧（空集约定 FDR 为 0.00\%），通过安全自动拒绝稳定控险，并在 DBLP-ACM 放宽至 $\alpha=0.10$ 时激活非退化自动接受（测试 FDR=6.25\%）。对比簇级 EB 直接选点发现，小验证簇数下分布无关尾项在多基准上超过 0.05 导致全量回退，而 PAWS 高达 54.53\% 的空正例簇会稀释宏平均损失并引发微观 FNR 违约（0.0527），从理论与实证两方面论证了“微观 LTT 选点结合宏观簇级 EB 审计”的必要性。在 Pet 两段式强漂移流中，在线 ACI（$\gamma=0.05$）于漂移后将复核率由静态阈值的 0.0000 拉回至 0.9640，并将自动区条件错误率由 0.3710 降至 0.3267。
+
+第三，针对 RQ3（端到端质量—成本权衡与大规模扩展），本文在 18,870 对唯一文本与 2,920 对唯一视觉真实 DeepSeek 复核账本上完成了强基线对比。在 DBLP-ACM 与 PAWS 上，本文方法分别节省 91.41\% 与 78.79\% 的净有效 Token 且 F1 与全量复核无显著差异（0.9695、0.4473）；在 Walmart-Amazon 上通过安全回退保持 0.9302 的最高 F1，并借助同数据微调 MiniLM Cross-Encoder 明确了规整文本与对抗/高难文本间的系统选型边界。在 Oxford-IIIT Pet 全测试集 1,332 对真值口径下，端到端真实 VLM F1 由冻结 CLIP 全量基线（B0）的 0.5331 提升至 0.6540（+12.09 个百分点），同时净节省 6.78\% 有效 Token（候选内 F1=0.8094）。校准向量可 100\% 无损接入原生 FAISS HNSW：CUB-200-2011 种子 11 端点（$\mathrm{efSearch}=64$）R@10 为 0.4851、单查询延迟 0.0040~ms；50 万规模合成聚类流形（$\mathrm{efSearch}=256$）单查询延迟 0.4027~ms，较 GPU 精确矩阵扫描实现超过 8.1 倍的加速。
+
+\begin{table}[htbp]\centering\small
+\caption{研究问题、核心证据与结论汇总}\label{tab:v4-summary}
+\begin{tabular}{@{}p{.14\linewidth}p{.21\linewidth}p{.43\linewidth}p{.12\linewidth}@{}}
+\toprule
+研究问题 & 数据与协议 & 核心结果 & 结论\\
+\midrule
+表示校准与泛化 & Pet、CUB 五分片及 CUB 五折留类 & Pet R@10 从 0.4955 升至 0.7146（+21.91 个百分点，锁定配置均值 0.6979），未见漂移降低 83.7\%；CUB R@10 0.3501 至 0.4791（提升 12.90 个百分点）；CUB 未见 R@10 从 0.5011 升至 0.5845，漂移从 0.3670 降至 0.1007（降低 72.6\%） & 视觉收益明确\\
+风险控制与漂移 & 文本三基准与 Pet & 总体级联误接占比为 34.33\%、82.33\%、51.35\%；微观 LTT 关闭自动接受，按约定为 0.00\%；文献任务放宽至 $\alpha=0.10$ 时为 6.25\%；强漂移后复核率从 0.0000 升至 0.9640，错误率从 0.3710 降至 0.3267 & 目标分母重要\\
+端到端质量与成本 & 只读真实缓存及冻结 VLM 结果 & 文献与复述任务 F1 为 0.9695 和 0.4473，Token 节省 91.41\%/78.79\%；Pet F1 0.5331 至 0.6540，节省 6.78\% & 缓存复核可审计\\
+索引接入 & CUB 索引 & $\texttt{efSearch}=64$ 与精确 R@10 同为 0.4851，0.0040 ms/query & 种子 11 固定端点，相对精确检索无损\\
+\bottomrule
+\end{tabular}\end{table}
+
+\FloatBarrier
+\section{研究限制}
+尽管本文在防泄漏评估、几何保真校准、有限样本风险路由与真实大模型端到端验证上取得了阶段性进展，当前研究仍存在五项明确边界：
+
+（1）跨数据集留类召回的统计显著性边界：CUB-200-2011 五折留类实验充分验证了向量级 Anchor 在大幅压低未见类余弦漂移（-72.6\%）方面的强鲁棒性，但其相对无锚定基线的未见 R@10 均值增益未达到统计显著水平（$p=0.3176$），表明几何保真的首要收益在于抑制多任务共享表示空间的漂移退化，而非在所有未见分布上必然带来召回显著跃升。
+
+（2）低噪负例池下 PN 去偏的适用边界：在本文所测的归纳式困难负例挖掘机制中，即使人为掩盖 30\% 的训练正例，首轮 Top-24 困难负例中的真实假负例污染率仍不足 1\%，因而 PN 去偏在洁净及常规低污染池上未带来正向收益，其正向价值仍需在真实标注噪声极高的弱监督数据集上进一步检验。
+
+（3）有限样本统计界的小样本保守性代价：经 202 次 Bonferroni 校正后，精确 Clopper-Pearson 界在 $\alpha=0.05$ 下普遍关闭自动接受并在 Walmart-Amazon 上触发全量复核；左实体簇级 EB 界同样受限于小簇数尾项与空正例簇稀释效应，体现了严格非渐近保证与高自动覆盖率之间的固有权衡。
+
+（4）在线 ACI 的静态流方差代价：在无显著分布偏移的流段，ACI 的在线步长更新会带来略高于静态冻结阈值的复核率与自动区条件错误率波动，因此更适合作为显式漂移检测触发后的应急分支，而非在近静态批处理中常驻开启。
+
+（5）真实 VLM 复核的规模与模态覆盖边界：受视觉大模型接口调用成本与既有锁定缓存范围所限，Pet 端到端真实 VLM 评测基于种子 11 锁定端点（该种子 R@10 为 0.6967，配置的五种子均值为 0.6979）执行复核区全量判定，未在全部五个随机种子及 CUB-200-2011 上重复上万次远程 VLM 请求；此外，当前实证集中于静态文本与图像，尚未覆盖长文档跨段落与多帧视频时序连接场景。
+
+\section{后续工作}
+围绕上述研究限制与系统演进需求，后续工作可从以下三个方向持续深化：
+
+第一，面向真实高噪弱监督与多模态开放域的表示校准扩展。未来可在存在显著假负例污染的大规模电商商品图库、跨图文检索与视频片段连接任务中，研究基于置信度混合模型或迭代自训练的负例池污染度在线估计机制，为 PN 去偏建立可自动触发的启用判据；同时探索面向增量实体流入的在线轻量化残差更新方法，避免新类别持续涌入时反复全量重训。
+
+第二，更紧致的簇感知统计风险路由与多级异构级联编排。针对 Bonferroni 校正在小验证集上的保守性瓶颈，后续可结合左实体簇相关性结构，探索基于加权共形风险控制、分层重采样或 e-value 序贯检验的紧致风险上界，并剔除空正例簇对宏平均损失的稀释干扰。在系统执行层，可进一步将本文框架拓展为“轻量向量代理 $\rightarrow$ 本地微调神经重排器（如 Cross-Encoder/BGE-Reranker）$\rightarrow$ 远程 LLM/VLM”的三级异构级联，依据查询难度、延迟预算与实时漂移告警动态路由，兼顾规整场景下的本地极速推理与高难对抗场景下的大模型深度语义判别。
+
+第三，将动态向量索引与代价感知查询优化器集成。可将校准向量接入 FAISS IVF-HNSW 或 DiskANN，评估高频增删时的建图成本、召回退化及缓存一致性。结合不同云服务的接口单价、跨查询对象缓存与并发限流调度，降低数据湖中语义连接的执行延迟。

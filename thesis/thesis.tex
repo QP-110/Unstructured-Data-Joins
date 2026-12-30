@@ -1,0 +1,56 @@
+\documentclass[
+    PrintFilePath   = false,
+    TwoSide         = false,
+    StudentName     = ,
+    StudentID       = ,
+    AdvisorName     = ,
+    Grade           = ,
+    Major           = ,
+    Department      = ,
+    SubmitDate      = ,
+    MajorFormat     = general,
+    Degree          = graduate,
+    Type            = thesis,
+    Period          = final,
+    BlindReview     = true,
+    Language        = chinese,
+    GradLevel       = master,
+    Topic           = ,
+    ColaboratorName = ,
+    ListOfContents  = true,
+    ListOfFigures   = true,
+    ListOfTables    = true,
+    ListOfAlgorithms= true,
+    Title           = 基于空间校准与统计风险路由的非结构化数据连接方法研究,
+    TitleEng        = {{Research on Unstructured Data Joins Based on Spatial Calibration and Statistically Risk-Controlled Routing}}
+]{zjuthesis}
+
+\usepackage{placeins}
+\usepackage{amsthm}
+\newtheorem{definition}{定义}[chapter]
+\newtheorem{proposition}{命题}[chapter]
+\newtheorem{theorem}{定理}[chapter]
+\renewcommand{\proofname}{证明}
+\providecommand{\tightlist}{}
+\providecommand{\pandocbounded}[1]{#1}
+\titletwolines{基于空间校准与统计风险路由的}{非结构化数据连接方法研究}
+\titleengtwolines{\fontsize{11pt}{14pt}\selectfont Research on Unstructured Data Joins Based on Spatial}{\fontsize{11pt}{14pt}\selectfont Calibration and Statistically Risk-Controlled Routing}
+\begin{document}
+\coverstyle
+\inputpage{cover}
+
+\prevstyle
+\cleardoublepage
+\pagenumbering{Roman}
+\thispagestyle{previous}
+\pagestyle{previous}
+\setcounter{page}{1}
+\inputpage{abstract_original}
+\inputpage{toc}
+
+\bodystyle
+\inputbody{content_original}
+
+\poststyle
+\inputbody{post/references_original}
+\end{document}

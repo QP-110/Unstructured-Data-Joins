@@ -1,0 +1,2284 @@
+{
+  "unit_tests": {
+    "eb_hand_check": true,
+    "ddof_1_check": true,
+    "zero_cache_miss_check": true,
+    "lotus_overlap": true
+  },
+  "consistency": [
+    {
+      "dataset": "dblp_acm",
+      "seed": 11,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "seed": 29,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "seed": 47,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "seed": 83,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "seed": 101,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "paws",
+      "seed": 11,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "paws",
+      "seed": 29,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "paws",
+      "seed": 47,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "paws",
+      "seed": 83,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "paws",
+      "seed": 101,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "pet",
+      "seed": 11,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "pet",
+      "seed": 29,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "pet",
+      "seed": 47,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "pet",
+      "seed": 83,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "pet",
+      "seed": 101,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "seed": 11,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "seed": 29,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "seed": 47,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "seed": 83,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "seed": 101,
+      "thresholds": "exact",
+      "max_probability_abs_error": 0.0
+    }
+  ],
+  "datasets": {
+    "dblp_acm": {
+      "N_L": 334,
+      "empty_pos_cluster_ratio": 0.20359281437125754,
+      "eb_tail": 0.06304307313373973,
+      "mean": {
+        "lotus_proxy_cascade": {
+          "0.05": {
+            "precision": 0.6567164179104478,
+            "recall": 0.9943502824858758,
+            "f1": 0.7910112359550562,
+            "accept_fdr": 0.34328358208955223,
+            "reject_fnr": 0.005649717514124294,
+            "review_rate": 0.016883116883116882,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 323815.0,
+            "review_tokens": 5526.0,
+            "token_savings": 0.9829347003690379,
+            "tau_l": 0.02,
+            "tau_h": 0.03
+          },
+          "0.1": {
+            "precision": 0.5714285714285714,
+            "recall": 0.9943502824858758,
+            "f1": 0.7257731958762887,
+            "accept_fdr": 0.42671009771986973,
+            "reject_fnr": 0.005649717514124294,
+            "review_rate": 0.06060606060606061,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 323815.0,
+            "review_tokens": 19924.0,
+            "token_savings": 0.9384710405632845,
+            "tau_l": 0.01,
+            "tau_h": 0.02
+          }
+        },
+        "cluster_eb_select": {
+          "0.05": {
+            "precision": 0.9365079365079365,
+            "recall": 1.0,
+            "f1": 0.9672131147540984,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "b0_tokens": 323815.0,
+            "review_tokens": 323815.0,
+            "token_savings": 0.0,
+            "tau_l": -1.0,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.951086956521739,
+            "recall": 0.9887005649717514,
+            "f1": 0.9695290858725762,
+            "accept_fdr": 0.03636363636363636,
+            "reject_fnr": 0.011299435028248588,
+            "review_rate": 0.06103896103896104,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 323815.0,
+            "review_tokens": 19362.0,
+            "token_savings": 0.9402065994472151,
+            "tau_l": 0.19,
+            "tau_h": 0.96
+          }
+        },
+        "micro_fdr_fnr_ltt": {
+          "0.05": {
+            "precision": 0.951086956521739,
+            "recall": 0.9887005649717514,
+            "f1": 0.9695290858725762,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.011299435028248588,
+            "review_rate": 0.08701298701298701,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "b0_tokens": 323815.0,
+            "review_tokens": 27805.0,
+            "token_savings": 0.9141330698083783,
+            "tau_l": 0.12,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.9392265193370166,
+            "recall": 0.96045197740113,
+            "f1": 0.9497206703910616,
+            "accept_fdr": 0.0625,
+            "reject_fnr": 0.03954802259887006,
+            "review_rate": 0.0025974025974025974,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 323815.0,
+            "review_tokens": 843.0,
+            "token_savings": 0.9973966616741039,
+            "tau_l": 0.41000000000000003,
+            "tau_h": 0.6900000000000001
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 11,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.08701298701298701,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 27805,
+              "token_savings": 0.9141330698083783,
+              "tau_l": 0.12,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9392265193370166,
+              "recall": 0.96045197740113,
+              "f1": 0.9497206703910616,
+              "accept_fdr": 0.0625,
+              "reject_fnr": 0.03954802259887006,
+              "review_rate": 0.0025974025974025974,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 843,
+              "token_savings": 0.997396661674104,
+              "tau_l": 0.41000000000000003,
+              "tau_h": 0.6900000000000001
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.9365079365079365,
+              "recall": 1.0,
+              "f1": 0.9672131147540983,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 323815,
+              "review_tokens": 323815,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.03636363636363636,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.06103896103896104,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19362,
+              "token_savings": 0.9402065994472152,
+              "tau_l": 0.19,
+              "tau_h": 0.96
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.6567164179104478,
+              "recall": 0.9943502824858758,
+              "f1": 0.7910112359550562,
+              "accept_fdr": 0.34328358208955223,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.016883116883116882,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 5526,
+              "token_savings": 0.9829347003690379,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            },
+            "0.1": {
+              "precision": 0.5714285714285714,
+              "recall": 0.9943502824858758,
+              "f1": 0.7257731958762887,
+              "accept_fdr": 0.42671009771986973,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.06060606060606061,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19924,
+              "token_savings": 0.9384710405632846,
+              "tau_l": 0.01,
+              "tau_h": 0.02
+            }
+          }
+        },
+        {
+          "seed": 29,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.08701298701298701,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 27805,
+              "token_savings": 0.9141330698083783,
+              "tau_l": 0.12,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9392265193370166,
+              "recall": 0.96045197740113,
+              "f1": 0.9497206703910616,
+              "accept_fdr": 0.0625,
+              "reject_fnr": 0.03954802259887006,
+              "review_rate": 0.0025974025974025974,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 843,
+              "token_savings": 0.997396661674104,
+              "tau_l": 0.41000000000000003,
+              "tau_h": 0.6900000000000001
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.9365079365079365,
+              "recall": 1.0,
+              "f1": 0.9672131147540983,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 323815,
+              "review_tokens": 323815,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.03636363636363636,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.06103896103896104,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19362,
+              "token_savings": 0.9402065994472152,
+              "tau_l": 0.19,
+              "tau_h": 0.96
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.6567164179104478,
+              "recall": 0.9943502824858758,
+              "f1": 0.7910112359550562,
+              "accept_fdr": 0.34328358208955223,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.016883116883116882,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 5526,
+              "token_savings": 0.9829347003690379,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            },
+            "0.1": {
+              "precision": 0.5714285714285714,
+              "recall": 0.9943502824858758,
+              "f1": 0.7257731958762887,
+              "accept_fdr": 0.42671009771986973,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.06060606060606061,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19924,
+              "token_savings": 0.9384710405632846,
+              "tau_l": 0.01,
+              "tau_h": 0.02
+            }
+          }
+        },
+        {
+          "seed": 47,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.08701298701298701,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 27805,
+              "token_savings": 0.9141330698083783,
+              "tau_l": 0.12,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9392265193370166,
+              "recall": 0.96045197740113,
+              "f1": 0.9497206703910616,
+              "accept_fdr": 0.0625,
+              "reject_fnr": 0.03954802259887006,
+              "review_rate": 0.0025974025974025974,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 843,
+              "token_savings": 0.997396661674104,
+              "tau_l": 0.41000000000000003,
+              "tau_h": 0.6900000000000001
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.9365079365079365,
+              "recall": 1.0,
+              "f1": 0.9672131147540983,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 323815,
+              "review_tokens": 323815,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.03636363636363636,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.06103896103896104,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19362,
+              "token_savings": 0.9402065994472152,
+              "tau_l": 0.19,
+              "tau_h": 0.96
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.6567164179104478,
+              "recall": 0.9943502824858758,
+              "f1": 0.7910112359550562,
+              "accept_fdr": 0.34328358208955223,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.016883116883116882,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 5526,
+              "token_savings": 0.9829347003690379,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            },
+            "0.1": {
+              "precision": 0.5714285714285714,
+              "recall": 0.9943502824858758,
+              "f1": 0.7257731958762887,
+              "accept_fdr": 0.42671009771986973,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.06060606060606061,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19924,
+              "token_savings": 0.9384710405632846,
+              "tau_l": 0.01,
+              "tau_h": 0.02
+            }
+          }
+        },
+        {
+          "seed": 83,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.08701298701298701,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 27805,
+              "token_savings": 0.9141330698083783,
+              "tau_l": 0.12,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9392265193370166,
+              "recall": 0.96045197740113,
+              "f1": 0.9497206703910616,
+              "accept_fdr": 0.0625,
+              "reject_fnr": 0.03954802259887006,
+              "review_rate": 0.0025974025974025974,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 843,
+              "token_savings": 0.997396661674104,
+              "tau_l": 0.41000000000000003,
+              "tau_h": 0.6900000000000001
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.9365079365079365,
+              "recall": 1.0,
+              "f1": 0.9672131147540983,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 323815,
+              "review_tokens": 323815,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.03636363636363636,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.06103896103896104,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19362,
+              "token_savings": 0.9402065994472152,
+              "tau_l": 0.19,
+              "tau_h": 0.96
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.6567164179104478,
+              "recall": 0.9943502824858758,
+              "f1": 0.7910112359550562,
+              "accept_fdr": 0.34328358208955223,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.016883116883116882,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 5526,
+              "token_savings": 0.9829347003690379,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            },
+            "0.1": {
+              "precision": 0.5714285714285714,
+              "recall": 0.9943502824858758,
+              "f1": 0.7257731958762887,
+              "accept_fdr": 0.42671009771986973,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.06060606060606061,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19924,
+              "token_savings": 0.9384710405632846,
+              "tau_l": 0.01,
+              "tau_h": 0.02
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.08701298701298701,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 27805,
+              "token_savings": 0.9141330698083783,
+              "tau_l": 0.12,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9392265193370166,
+              "recall": 0.96045197740113,
+              "f1": 0.9497206703910616,
+              "accept_fdr": 0.0625,
+              "reject_fnr": 0.03954802259887006,
+              "review_rate": 0.0025974025974025974,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 843,
+              "token_savings": 0.997396661674104,
+              "tau_l": 0.41000000000000003,
+              "tau_h": 0.6900000000000001
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.9365079365079365,
+              "recall": 1.0,
+              "f1": 0.9672131147540983,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 323815,
+              "review_tokens": 323815,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.9510869565217391,
+              "recall": 0.9887005649717514,
+              "f1": 0.9695290858725762,
+              "accept_fdr": 0.03636363636363636,
+              "reject_fnr": 0.011299435028248588,
+              "review_rate": 0.06103896103896104,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19362,
+              "token_savings": 0.9402065994472152,
+              "tau_l": 0.19,
+              "tau_h": 0.96
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.6567164179104478,
+              "recall": 0.9943502824858758,
+              "f1": 0.7910112359550562,
+              "accept_fdr": 0.34328358208955223,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.016883116883116882,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 5526,
+              "token_savings": 0.9829347003690379,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            },
+            "0.1": {
+              "precision": 0.5714285714285714,
+              "recall": 0.9943502824858758,
+              "f1": 0.7257731958762887,
+              "accept_fdr": 0.42671009771986973,
+              "reject_fnr": 0.005649717514124294,
+              "review_rate": 0.06060606060606061,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 323815,
+              "review_tokens": 19924,
+              "token_savings": 0.9384710405632846,
+              "tau_l": 0.01,
+              "tau_h": 0.02
+            }
+          }
+        }
+      ]
+    },
+    "paws": {
+      "N_L": 1500,
+      "empty_pos_cluster_ratio": 0.5453333333333333,
+      "eb_tail": 0.014004898834913496,
+      "mean": {
+        "lotus_proxy_cascade": {
+          "0.05": {
+            "precision": 0.26687388987566607,
+            "recall": 0.9051204819277109,
+            "f1": 0.4122085048010974,
+            "accept_fdr": 0.8232695139911634,
+            "reject_fnr": 0.055722891566265066,
+            "review_rate": 0.16106666666666666,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 1712486.0,
+            "review_tokens": 275311.0,
+            "token_savings": 0.8392331382563128,
+            "tau_l": 0.24,
+            "tau_h": 0.52
+          },
+          "0.1": {
+            "precision": 0.23079952737298148,
+            "recall": 0.8825301204819278,
+            "f1": 0.365906962222916,
+            "accept_fdr": 0.7932148626817448,
+            "reject_fnr": 0.09939759036144578,
+            "review_rate": 0.07066666666666667,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 1712486.0,
+            "review_tokens": 121836.0,
+            "token_savings": 0.9288543088819413,
+            "tau_l": 0.31,
+            "tau_h": 0.47000000000000003
+          }
+        },
+        "cluster_eb_select": {
+          "0.05": {
+            "precision": 0.29317073170731706,
+            "recall": 0.9051204819277109,
+            "f1": 0.442888725128961,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.05271084337349398,
+            "review_rate": 0.20746666666666663,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "b0_tokens": 1712486.0,
+            "review_tokens": 354332.0,
+            "token_savings": 0.7930891113854361,
+            "tau_l": 0.23000000000000004,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.2947821409359871,
+            "recall": 0.8253012048192773,
+            "f1": 0.43440348791121686,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.13704819277108435,
+            "review_rate": 0.188,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "b0_tokens": 1712486.0,
+            "review_tokens": 320752.0,
+            "token_savings": 0.8126980308160183,
+            "tau_l": 0.34,
+            "tau_h": 2.0
+          }
+        },
+        "micro_fdr_fnr_ltt": {
+          "0.05": {
+            "precision": 0.29420152091254753,
+            "recall": 0.9322289156626506,
+            "f1": 0.4472543352601156,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.02108433734939759,
+            "review_rate": 0.21280000000000002,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "b0_tokens": 1712486.0,
+            "review_tokens": 363284.0,
+            "token_savings": 0.7878616233942934,
+            "tau_l": 0.15,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.2926587301587302,
+            "recall": 0.8885542168674698,
+            "f1": 0.44029850746268656,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.06927710843373494,
+            "review_rate": 0.20366666666666666,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "b0_tokens": 1712486.0,
+            "review_tokens": 347937.0,
+            "token_savings": 0.7968234484836665,
+            "tau_l": 0.26,
+            "tau_h": 2.0
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 11,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.29420152091254753,
+              "recall": 0.9322289156626506,
+              "f1": 0.44725433526011565,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02108433734939759,
+              "review_rate": 0.2128,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 363284,
+              "token_savings": 0.7878616233942934,
+              "tau_l": 0.15,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2926587301587302,
+              "recall": 0.8885542168674698,
+              "f1": 0.4402985074626866,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.06927710843373494,
+              "review_rate": 0.20366666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 347937,
+              "token_savings": 0.7968234484836665,
+              "tau_l": 0.26,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.29317073170731706,
+              "recall": 0.9051204819277109,
+              "f1": 0.442888725128961,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05271084337349398,
+              "review_rate": 0.20746666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 354332,
+              "token_savings": 0.7930891113854361,
+              "tau_l": 0.23,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2947821409359871,
+              "recall": 0.8253012048192772,
+              "f1": 0.43440348791121686,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.13704819277108435,
+              "review_rate": 0.188,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 320752,
+              "token_savings": 0.8126980308160183,
+              "tau_l": 0.34,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.26687388987566607,
+              "recall": 0.9051204819277109,
+              "f1": 0.4122085048010974,
+              "accept_fdr": 0.8232695139911634,
+              "reject_fnr": 0.05572289156626506,
+              "review_rate": 0.16106666666666666,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 275311,
+              "token_savings": 0.8392331382563127,
+              "tau_l": 0.24,
+              "tau_h": 0.52
+            },
+            "0.1": {
+              "precision": 0.23079952737298148,
+              "recall": 0.8825301204819277,
+              "f1": 0.365906962222916,
+              "accept_fdr": 0.7932148626817448,
+              "reject_fnr": 0.09939759036144578,
+              "review_rate": 0.07066666666666667,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 121836,
+              "token_savings": 0.9288543088819412,
+              "tau_l": 0.31,
+              "tau_h": 0.47000000000000003
+            }
+          }
+        },
+        {
+          "seed": 29,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.29420152091254753,
+              "recall": 0.9322289156626506,
+              "f1": 0.44725433526011565,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02108433734939759,
+              "review_rate": 0.2128,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 363284,
+              "token_savings": 0.7878616233942934,
+              "tau_l": 0.15,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2926587301587302,
+              "recall": 0.8885542168674698,
+              "f1": 0.4402985074626866,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.06927710843373494,
+              "review_rate": 0.20366666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 347937,
+              "token_savings": 0.7968234484836665,
+              "tau_l": 0.26,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.29317073170731706,
+              "recall": 0.9051204819277109,
+              "f1": 0.442888725128961,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05271084337349398,
+              "review_rate": 0.20746666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 354332,
+              "token_savings": 0.7930891113854361,
+              "tau_l": 0.23,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2947821409359871,
+              "recall": 0.8253012048192772,
+              "f1": 0.43440348791121686,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.13704819277108435,
+              "review_rate": 0.188,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 320752,
+              "token_savings": 0.8126980308160183,
+              "tau_l": 0.34,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.26687388987566607,
+              "recall": 0.9051204819277109,
+              "f1": 0.4122085048010974,
+              "accept_fdr": 0.8232695139911634,
+              "reject_fnr": 0.05572289156626506,
+              "review_rate": 0.16106666666666666,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 275311,
+              "token_savings": 0.8392331382563127,
+              "tau_l": 0.24,
+              "tau_h": 0.52
+            },
+            "0.1": {
+              "precision": 0.23079952737298148,
+              "recall": 0.8825301204819277,
+              "f1": 0.365906962222916,
+              "accept_fdr": 0.7932148626817448,
+              "reject_fnr": 0.09939759036144578,
+              "review_rate": 0.07066666666666667,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 121836,
+              "token_savings": 0.9288543088819412,
+              "tau_l": 0.31,
+              "tau_h": 0.47000000000000003
+            }
+          }
+        },
+        {
+          "seed": 47,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.29420152091254753,
+              "recall": 0.9322289156626506,
+              "f1": 0.44725433526011565,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02108433734939759,
+              "review_rate": 0.2128,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 363284,
+              "token_savings": 0.7878616233942934,
+              "tau_l": 0.15,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2926587301587302,
+              "recall": 0.8885542168674698,
+              "f1": 0.4402985074626866,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.06927710843373494,
+              "review_rate": 0.20366666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 347937,
+              "token_savings": 0.7968234484836665,
+              "tau_l": 0.26,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.29317073170731706,
+              "recall": 0.9051204819277109,
+              "f1": 0.442888725128961,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05271084337349398,
+              "review_rate": 0.20746666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 354332,
+              "token_savings": 0.7930891113854361,
+              "tau_l": 0.23,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2947821409359871,
+              "recall": 0.8253012048192772,
+              "f1": 0.43440348791121686,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.13704819277108435,
+              "review_rate": 0.188,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 320752,
+              "token_savings": 0.8126980308160183,
+              "tau_l": 0.34,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.26687388987566607,
+              "recall": 0.9051204819277109,
+              "f1": 0.4122085048010974,
+              "accept_fdr": 0.8232695139911634,
+              "reject_fnr": 0.05572289156626506,
+              "review_rate": 0.16106666666666666,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 275311,
+              "token_savings": 0.8392331382563127,
+              "tau_l": 0.24,
+              "tau_h": 0.52
+            },
+            "0.1": {
+              "precision": 0.23079952737298148,
+              "recall": 0.8825301204819277,
+              "f1": 0.365906962222916,
+              "accept_fdr": 0.7932148626817448,
+              "reject_fnr": 0.09939759036144578,
+              "review_rate": 0.07066666666666667,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 121836,
+              "token_savings": 0.9288543088819412,
+              "tau_l": 0.31,
+              "tau_h": 0.47000000000000003
+            }
+          }
+        },
+        {
+          "seed": 83,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.29420152091254753,
+              "recall": 0.9322289156626506,
+              "f1": 0.44725433526011565,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02108433734939759,
+              "review_rate": 0.2128,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 363284,
+              "token_savings": 0.7878616233942934,
+              "tau_l": 0.15,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2926587301587302,
+              "recall": 0.8885542168674698,
+              "f1": 0.4402985074626866,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.06927710843373494,
+              "review_rate": 0.20366666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 347937,
+              "token_savings": 0.7968234484836665,
+              "tau_l": 0.26,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.29317073170731706,
+              "recall": 0.9051204819277109,
+              "f1": 0.442888725128961,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05271084337349398,
+              "review_rate": 0.20746666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 354332,
+              "token_savings": 0.7930891113854361,
+              "tau_l": 0.23,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2947821409359871,
+              "recall": 0.8253012048192772,
+              "f1": 0.43440348791121686,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.13704819277108435,
+              "review_rate": 0.188,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 320752,
+              "token_savings": 0.8126980308160183,
+              "tau_l": 0.34,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.26687388987566607,
+              "recall": 0.9051204819277109,
+              "f1": 0.4122085048010974,
+              "accept_fdr": 0.8232695139911634,
+              "reject_fnr": 0.05572289156626506,
+              "review_rate": 0.16106666666666666,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 275311,
+              "token_savings": 0.8392331382563127,
+              "tau_l": 0.24,
+              "tau_h": 0.52
+            },
+            "0.1": {
+              "precision": 0.23079952737298148,
+              "recall": 0.8825301204819277,
+              "f1": 0.365906962222916,
+              "accept_fdr": 0.7932148626817448,
+              "reject_fnr": 0.09939759036144578,
+              "review_rate": 0.07066666666666667,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 121836,
+              "token_savings": 0.9288543088819412,
+              "tau_l": 0.31,
+              "tau_h": 0.47000000000000003
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.29420152091254753,
+              "recall": 0.9322289156626506,
+              "f1": 0.44725433526011565,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02108433734939759,
+              "review_rate": 0.2128,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 363284,
+              "token_savings": 0.7878616233942934,
+              "tau_l": 0.15,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2926587301587302,
+              "recall": 0.8885542168674698,
+              "f1": 0.4402985074626866,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.06927710843373494,
+              "review_rate": 0.20366666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 347937,
+              "token_savings": 0.7968234484836665,
+              "tau_l": 0.26,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.29317073170731706,
+              "recall": 0.9051204819277109,
+              "f1": 0.442888725128961,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05271084337349398,
+              "review_rate": 0.20746666666666666,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 354332,
+              "token_savings": 0.7930891113854361,
+              "tau_l": 0.23,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.2947821409359871,
+              "recall": 0.8253012048192772,
+              "f1": 0.43440348791121686,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.13704819277108435,
+              "review_rate": 0.188,
+              "accept_active": false,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 320752,
+              "token_savings": 0.8126980308160183,
+              "tau_l": 0.34,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.26687388987566607,
+              "recall": 0.9051204819277109,
+              "f1": 0.4122085048010974,
+              "accept_fdr": 0.8232695139911634,
+              "reject_fnr": 0.05572289156626506,
+              "review_rate": 0.16106666666666666,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 275311,
+              "token_savings": 0.8392331382563127,
+              "tau_l": 0.24,
+              "tau_h": 0.52
+            },
+            "0.1": {
+              "precision": 0.23079952737298148,
+              "recall": 0.8825301204819277,
+              "f1": 0.365906962222916,
+              "accept_fdr": 0.7932148626817448,
+              "reject_fnr": 0.09939759036144578,
+              "review_rate": 0.07066666666666667,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 1712486,
+              "review_tokens": 121836,
+              "token_savings": 0.9288543088819412,
+              "tau_l": 0.31,
+              "tau_h": 0.47000000000000003
+            }
+          }
+        }
+      ]
+    },
+    "pet": {
+      "N_L": 222,
+      "empty_pos_cluster_ratio": 0.0,
+      "eb_tail": 0.09499250386215081,
+      "mean": {
+        "cluster_eb_select": {
+          "0.05": {
+            "precision": 0.6490752606293737,
+            "recall": 0.28187149629973485,
+            "f1": 0.391972304355248,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "tau_l": -1.0,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.6490752606293737,
+            "recall": 0.28187149629973485,
+            "f1": 0.391972304355248,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "tau_l": 0.002,
+            "tau_h": 2.0
+          }
+        },
+        "micro_fdr_fnr_ltt": {
+          "0.05": {
+            "precision": 0.6490752606293737,
+            "recall": 0.28187149629973485,
+            "f1": 0.391972304355248,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.01871040589885265,
+            "review_rate": 0.9597297297297297,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "tau_l": 0.06,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.6490752606293737,
+            "recall": 0.28187149629973485,
+            "f1": 0.391972304355248,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.05421524893350199,
+            "review_rate": 0.8981081081081081,
+            "accept_active": 0.0,
+            "reject_active": 1.0,
+            "tau_l": 0.096,
+            "tau_h": 2.0
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 11,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.628992628992629,
+              "recall": 0.27586206896551724,
+              "f1": 0.38352059925093634,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02693965517241379,
+              "review_rate": 0.9527027027027027,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.06,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.628992628992629,
+              "recall": 0.27586206896551724,
+              "f1": 0.38352059925093634,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.061422413793103446,
+              "review_rate": 0.886936936936937,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.1,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.628992628992629,
+              "recall": 0.27586206896551724,
+              "f1": 0.38352059925093634,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.628992628992629,
+              "recall": 0.27586206896551724,
+              "f1": 0.38352059925093634,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": 0.01,
+              "tau_h": 2.0
+            }
+          }
+        },
+        {
+          "seed": 29,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.6611909650924025,
+              "recall": 0.34698275862068967,
+              "f1": 0.4551236749116608,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.01939655172413793,
+              "review_rate": 0.9445945945945946,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.07,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6611909650924025,
+              "recall": 0.34698275862068967,
+              "f1": 0.4551236749116608,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.06357758620689655,
+              "review_rate": 0.8725225225225225,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.11,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.6611909650924025,
+              "recall": 0.34698275862068967,
+              "f1": 0.4551236749116608,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6611909650924025,
+              "recall": 0.34698275862068967,
+              "f1": 0.4551236749116608,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": 0.0,
+              "tau_h": 2.0
+            }
+          }
+        },
+        {
+          "seed": 47,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.6561679790026247,
+              "recall": 0.2696871628910464,
+              "f1": 0.382262996941896,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.015102481121898598,
+              "review_rate": 0.9612612612612612,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.06,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6561679790026247,
+              "recall": 0.2696871628910464,
+              "f1": 0.382262996941896,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05501618122977346,
+              "review_rate": 0.9,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.09,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.6561679790026247,
+              "recall": 0.2696871628910464,
+              "f1": 0.382262996941896,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6561679790026247,
+              "recall": 0.2696871628910464,
+              "f1": 0.382262996941896,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": 0.0,
+              "tau_h": 2.0
+            }
+          }
+        },
+        {
+          "seed": 83,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.6752873563218391,
+              "recall": 0.25377969762419006,
+              "f1": 0.36891679748822603,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.011879049676025918,
+              "review_rate": 0.9788288288288288,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.05,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6752873563218391,
+              "recall": 0.25377969762419006,
+              "f1": 0.36891679748822603,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.038876889848812095,
+              "review_rate": 0.9238738738738739,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.09,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.6752873563218391,
+              "recall": 0.25377969762419006,
+              "f1": 0.36891679748822603,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6752873563218391,
+              "recall": 0.25377969762419006,
+              "f1": 0.36891679748822603,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": 0.0,
+              "tau_h": 2.0
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.6237373737373737,
+              "recall": 0.2630457933972311,
+              "f1": 0.3700374531835206,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.02023429179978701,
+              "review_rate": 0.9612612612612612,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.06,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6237373737373737,
+              "recall": 0.2630457933972311,
+              "f1": 0.3700374531835206,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.05218317358892439,
+              "review_rate": 0.9072072072072072,
+              "accept_active": false,
+              "reject_active": true,
+              "tau_l": 0.09,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.6237373737373737,
+              "recall": 0.2630457933972311,
+              "f1": 0.3700374531835206,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.6237373737373737,
+              "recall": 0.2630457933972311,
+              "f1": 0.3700374531835206,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "tau_l": 0.0,
+              "tau_h": 2.0
+            }
+          }
+        }
+      ]
+    },
+    "walmart_amazon": {
+      "N_L": 131,
+      "empty_pos_cluster_ratio": 0.41984732824427484,
+      "eb_tail": 0.16148725656565638,
+      "mean": {
+        "lotus_proxy_cascade": {
+          "0.05": {
+            "precision": 0.4864864864864865,
+            "recall": 1.0,
+            "f1": 0.6545454545454547,
+            "accept_fdr": 0.5135135135135135,
+            "reject_fnr": 0.0,
+            "review_rate": 0.007692307692307693,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 236140.0,
+            "review_tokens": 1865.0,
+            "token_savings": 0.9921021427966462,
+            "tau_l": 0.07,
+            "tau_h": 0.08
+          },
+          "0.1": {
+            "precision": 0.35294117647058826,
+            "recall": 1.0,
+            "f1": 0.5217391304347826,
+            "accept_fdr": 0.6456692913385826,
+            "reject_fnr": 0.0,
+            "review_rate": 0.022435897435897436,
+            "accept_active": 1.0,
+            "reject_active": 1.0,
+            "b0_tokens": 236140.0,
+            "review_tokens": 5073.0,
+            "token_savings": 0.9785169814516813,
+            "tau_l": 0.02,
+            "tau_h": 0.03
+          }
+        },
+        "cluster_eb_select": {
+          "0.05": {
+            "precision": 0.975609756097561,
+            "recall": 0.888888888888889,
+            "f1": 0.930232558139535,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "b0_tokens": 236140.0,
+            "review_tokens": 236140.0,
+            "token_savings": 0.0,
+            "tau_l": -1.0,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.975609756097561,
+            "recall": 0.888888888888889,
+            "f1": 0.930232558139535,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "b0_tokens": 236140.0,
+            "review_tokens": 236140.0,
+            "token_savings": 0.0,
+            "tau_l": -1.0,
+            "tau_h": 2.0
+          }
+        },
+        "micro_fdr_fnr_ltt": {
+          "0.05": {
+            "precision": 0.975609756097561,
+            "recall": 0.888888888888889,
+            "f1": 0.930232558139535,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "b0_tokens": 236140.0,
+            "review_tokens": 236140.0,
+            "token_savings": 0.0,
+            "tau_l": -1.0,
+            "tau_h": 2.0
+          },
+          "0.1": {
+            "precision": 0.975609756097561,
+            "recall": 0.888888888888889,
+            "f1": 0.930232558139535,
+            "accept_fdr": 0.0,
+            "reject_fnr": 0.0,
+            "review_rate": 1.0,
+            "accept_active": 0.0,
+            "reject_active": 0.0,
+            "b0_tokens": 236140.0,
+            "review_tokens": 236140.0,
+            "token_savings": 0.0,
+            "tau_l": -1.0,
+            "tau_h": 2.0
+          }
+        }
+      },
+      "per_seed": [
+        {
+          "seed": 11,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.4864864864864865,
+              "recall": 1.0,
+              "f1": 0.6545454545454547,
+              "accept_fdr": 0.5135135135135135,
+              "reject_fnr": 0.0,
+              "review_rate": 0.007692307692307693,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 1865,
+              "token_savings": 0.9921021427966461,
+              "tau_l": 0.07,
+              "tau_h": 0.08
+            },
+            "0.1": {
+              "precision": 0.35294117647058826,
+              "recall": 1.0,
+              "f1": 0.5217391304347826,
+              "accept_fdr": 0.6456692913385826,
+              "reject_fnr": 0.0,
+              "review_rate": 0.022435897435897436,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 5073,
+              "token_savings": 0.9785169814516812,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            }
+          }
+        },
+        {
+          "seed": 29,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.4864864864864865,
+              "recall": 1.0,
+              "f1": 0.6545454545454547,
+              "accept_fdr": 0.5135135135135135,
+              "reject_fnr": 0.0,
+              "review_rate": 0.007692307692307693,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 1865,
+              "token_savings": 0.9921021427966461,
+              "tau_l": 0.07,
+              "tau_h": 0.08
+            },
+            "0.1": {
+              "precision": 0.35294117647058826,
+              "recall": 1.0,
+              "f1": 0.5217391304347826,
+              "accept_fdr": 0.6456692913385826,
+              "reject_fnr": 0.0,
+              "review_rate": 0.022435897435897436,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 5073,
+              "token_savings": 0.9785169814516812,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            }
+          }
+        },
+        {
+          "seed": 47,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.4864864864864865,
+              "recall": 1.0,
+              "f1": 0.6545454545454547,
+              "accept_fdr": 0.5135135135135135,
+              "reject_fnr": 0.0,
+              "review_rate": 0.007692307692307693,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 1865,
+              "token_savings": 0.9921021427966461,
+              "tau_l": 0.07,
+              "tau_h": 0.08
+            },
+            "0.1": {
+              "precision": 0.35294117647058826,
+              "recall": 1.0,
+              "f1": 0.5217391304347826,
+              "accept_fdr": 0.6456692913385826,
+              "reject_fnr": 0.0,
+              "review_rate": 0.022435897435897436,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 5073,
+              "token_savings": 0.9785169814516812,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            }
+          }
+        },
+        {
+          "seed": 83,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.4864864864864865,
+              "recall": 1.0,
+              "f1": 0.6545454545454547,
+              "accept_fdr": 0.5135135135135135,
+              "reject_fnr": 0.0,
+              "review_rate": 0.007692307692307693,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 1865,
+              "token_savings": 0.9921021427966461,
+              "tau_l": 0.07,
+              "tau_h": 0.08
+            },
+            "0.1": {
+              "precision": 0.35294117647058826,
+              "recall": 1.0,
+              "f1": 0.5217391304347826,
+              "accept_fdr": 0.6456692913385826,
+              "reject_fnr": 0.0,
+              "review_rate": 0.022435897435897436,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 5073,
+              "token_savings": 0.9785169814516812,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            }
+          }
+        },
+        {
+          "seed": 101,
+          "micro_fdr_fnr_ltt": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "cluster_eb_select": {
+            "0.05": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            },
+            "0.1": {
+              "precision": 0.975609756097561,
+              "recall": 0.8888888888888888,
+              "f1": 0.9302325581395349,
+              "accept_fdr": 0.0,
+              "reject_fnr": 0.0,
+              "review_rate": 1.0,
+              "accept_active": false,
+              "reject_active": false,
+              "b0_tokens": 236140,
+              "review_tokens": 236140,
+              "token_savings": 0.0,
+              "tau_l": -1.0,
+              "tau_h": 2.0
+            }
+          },
+          "lotus_proxy_cascade": {
+            "0.05": {
+              "precision": 0.4864864864864865,
+              "recall": 1.0,
+              "f1": 0.6545454545454547,
+              "accept_fdr": 0.5135135135135135,
+              "reject_fnr": 0.0,
+              "review_rate": 0.007692307692307693,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 1865,
+              "token_savings": 0.9921021427966461,
+              "tau_l": 0.07,
+              "tau_h": 0.08
+            },
+            "0.1": {
+              "precision": 0.35294117647058826,
+              "recall": 1.0,
+              "f1": 0.5217391304347826,
+              "accept_fdr": 0.6456692913385826,
+              "reject_fnr": 0.0,
+              "review_rate": 0.022435897435897436,
+              "accept_active": true,
+              "reject_active": true,
+              "b0_tokens": 236140,
+              "review_tokens": 5073,
+              "token_savings": 0.9785169814516812,
+              "tau_l": 0.02,
+              "tau_h": 0.03
+            }
+          }
+        }
+      ]
+    }
+  },
+  "seed_list": [
+    11,
+    29,
+    47,
+    83,
+    101
+  ],
+  "token_policy": "v3 input_tokens + output_tokens, v2 in_tok + out_tok",
+  "scope": "Candidate-level, cached B0 for text, Pet local proxy only",
+  "cache_miss_count": 0,
+  "v2_fallback_rows": 0,
+  "token_missing_field_names": [],
+  "cache_token_fields": [
+    "input_tokens",
+    "output_tokens"
+  ]
+}

@@ -1,0 +1,948 @@
+{
+  "experiment": "raw_embedding_platt_empirical_dual_threshold_proxy_cascade",
+  "seed_list": [
+    11,
+    29,
+    47,
+    83,
+    101
+  ],
+  "datasets": {
+    "dblp_acm": {
+      "per_seed": [
+        {
+          "dataset": "dblp_acm",
+          "precision": 0.9340659340659341,
+          "recall": 0.96045197740113,
+          "f1": 0.9470752089136492,
+          "accept_fdr": 0.06593406593406594,
+          "reject_fnr": 0.03954802259887006,
+          "seed": 11,
+          "tau_l": 0.46,
+          "tau_h": 0.51,
+          "review_rate": 0.0,
+          "logical_api_calls": 0,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "dblp_acm",
+          "precision": 0.9340659340659341,
+          "recall": 0.96045197740113,
+          "f1": 0.9470752089136492,
+          "accept_fdr": 0.06593406593406594,
+          "reject_fnr": 0.03954802259887006,
+          "seed": 29,
+          "tau_l": 0.46,
+          "tau_h": 0.51,
+          "review_rate": 0.0,
+          "logical_api_calls": 0,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "dblp_acm",
+          "precision": 0.9340659340659341,
+          "recall": 0.96045197740113,
+          "f1": 0.9470752089136492,
+          "accept_fdr": 0.06593406593406594,
+          "reject_fnr": 0.03954802259887006,
+          "seed": 47,
+          "tau_l": 0.46,
+          "tau_h": 0.51,
+          "review_rate": 0.0,
+          "logical_api_calls": 0,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "dblp_acm",
+          "precision": 0.9340659340659341,
+          "recall": 0.96045197740113,
+          "f1": 0.9470752089136492,
+          "accept_fdr": 0.06593406593406594,
+          "reject_fnr": 0.03954802259887006,
+          "seed": 83,
+          "tau_l": 0.46,
+          "tau_h": 0.51,
+          "review_rate": 0.0,
+          "logical_api_calls": 0,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "dblp_acm",
+          "precision": 0.9340659340659341,
+          "recall": 0.96045197740113,
+          "f1": 0.9470752089136492,
+          "accept_fdr": 0.06593406593406594,
+          "reject_fnr": 0.03954802259887006,
+          "seed": 101,
+          "tau_l": 0.46,
+          "tau_h": 0.51,
+          "review_rate": 0.0,
+          "logical_api_calls": 0,
+          "candidate_recall": 1.0
+        }
+      ],
+      "mean": {
+        "precision": {
+          "mean": 0.9340659340659341,
+          "sample_std": 0.0
+        },
+        "recall": {
+          "mean": 0.96045197740113,
+          "sample_std": 0.0
+        },
+        "f1": {
+          "mean": 0.9470752089136492,
+          "sample_std": 0.0
+        },
+        "accept_fdr": {
+          "mean": 0.06593406593406594,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 0.03954802259887006,
+          "sample_std": 0.0
+        },
+        "review_rate": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "logical_api_calls": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "candidate_recall": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        }
+      },
+      "sample_std": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accept_fdr": 0.0,
+        "reject_fnr": 0.0,
+        "review_rate": 0.0,
+        "logical_api_calls": 0.0,
+        "candidate_recall": 0.0
+      }
+    },
+    "paws": {
+      "per_seed": [
+        {
+          "dataset": "paws",
+          "precision": 0.20224,
+          "recall": 0.9518072289156626,
+          "f1": 0.3335972552124571,
+          "accept_fdr": 0.79776,
+          "reject_fnr": 0.04819277108433735,
+          "seed": 11,
+          "tau_l": 0.99,
+          "tau_h": 2.0,
+          "review_rate": 0.20833333333333334,
+          "logical_api_calls": 3125,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "paws",
+          "precision": 0.20224,
+          "recall": 0.9518072289156626,
+          "f1": 0.3335972552124571,
+          "accept_fdr": 0.79776,
+          "reject_fnr": 0.04819277108433735,
+          "seed": 29,
+          "tau_l": 0.99,
+          "tau_h": 2.0,
+          "review_rate": 0.20833333333333334,
+          "logical_api_calls": 3125,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "paws",
+          "precision": 0.20224,
+          "recall": 0.9518072289156626,
+          "f1": 0.3335972552124571,
+          "accept_fdr": 0.79776,
+          "reject_fnr": 0.04819277108433735,
+          "seed": 47,
+          "tau_l": 0.99,
+          "tau_h": 2.0,
+          "review_rate": 0.20833333333333334,
+          "logical_api_calls": 3125,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "paws",
+          "precision": 0.20224,
+          "recall": 0.9518072289156626,
+          "f1": 0.3335972552124571,
+          "accept_fdr": 0.79776,
+          "reject_fnr": 0.04819277108433735,
+          "seed": 83,
+          "tau_l": 0.99,
+          "tau_h": 2.0,
+          "review_rate": 0.20833333333333334,
+          "logical_api_calls": 3125,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "paws",
+          "precision": 0.20224,
+          "recall": 0.9518072289156626,
+          "f1": 0.3335972552124571,
+          "accept_fdr": 0.79776,
+          "reject_fnr": 0.04819277108433735,
+          "seed": 101,
+          "tau_l": 0.99,
+          "tau_h": 2.0,
+          "review_rate": 0.20833333333333334,
+          "logical_api_calls": 3125,
+          "candidate_recall": 1.0
+        }
+      ],
+      "mean": {
+        "precision": {
+          "mean": 0.20224000000000003,
+          "sample_std": 3.1031676915590914e-17
+        },
+        "recall": {
+          "mean": 0.9518072289156626,
+          "sample_std": 0.0
+        },
+        "f1": {
+          "mean": 0.3335972552124571,
+          "sample_std": 0.0
+        },
+        "accept_fdr": {
+          "mean": 0.79776,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 0.04819277108433735,
+          "sample_std": 0.0
+        },
+        "review_rate": {
+          "mean": 0.20833333333333334,
+          "sample_std": 0.0
+        },
+        "logical_api_calls": {
+          "mean": 3125.0,
+          "sample_std": 0.0
+        },
+        "candidate_recall": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        }
+      },
+      "sample_std": {
+        "precision": 3.1031676915590914e-17,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accept_fdr": 0.0,
+        "reject_fnr": 0.0,
+        "review_rate": 0.0,
+        "logical_api_calls": 0.0,
+        "candidate_recall": 0.0
+      }
+    },
+    "pet": {
+      "per_seed": [
+        {
+          "dataset": "pet",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accept_fdr": 0.0,
+          "reject_fnr": 1.0,
+          "seed": 11,
+          "tau_l": 0.1,
+          "tau_h": 2.0,
+          "review_rate": 0.9463963963963964,
+          "logical_api_calls": 2101,
+          "candidate_recall": 0.4954954954954955
+        },
+        {
+          "dataset": "pet",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accept_fdr": 0.0,
+          "reject_fnr": 1.0,
+          "seed": 29,
+          "tau_l": 0.1,
+          "tau_h": 2.0,
+          "review_rate": 0.9463963963963964,
+          "logical_api_calls": 2101,
+          "candidate_recall": 0.4954954954954955
+        },
+        {
+          "dataset": "pet",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accept_fdr": 0.0,
+          "reject_fnr": 1.0,
+          "seed": 47,
+          "tau_l": 0.1,
+          "tau_h": 2.0,
+          "review_rate": 0.9463963963963964,
+          "logical_api_calls": 2101,
+          "candidate_recall": 0.4954954954954955
+        },
+        {
+          "dataset": "pet",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accept_fdr": 0.0,
+          "reject_fnr": 1.0,
+          "seed": 83,
+          "tau_l": 0.1,
+          "tau_h": 2.0,
+          "review_rate": 0.9463963963963964,
+          "logical_api_calls": 2101,
+          "candidate_recall": 0.4954954954954955
+        },
+        {
+          "dataset": "pet",
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "accept_fdr": 0.0,
+          "reject_fnr": 1.0,
+          "seed": 101,
+          "tau_l": 0.1,
+          "tau_h": 2.0,
+          "review_rate": 0.9463963963963964,
+          "logical_api_calls": 2101,
+          "candidate_recall": 0.4954954954954955
+        }
+      ],
+      "mean": {
+        "precision": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "recall": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "f1": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "accept_fdr": {
+          "mean": 0.0,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        },
+        "review_rate": {
+          "mean": 0.9463963963963964,
+          "sample_std": 0.0
+        },
+        "logical_api_calls": {
+          "mean": 2101.0,
+          "sample_std": 0.0
+        },
+        "candidate_recall": {
+          "mean": 0.4954954954954955,
+          "sample_std": 0.0
+        }
+      },
+      "sample_std": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accept_fdr": 0.0,
+        "reject_fnr": 0.0,
+        "review_rate": 0.0,
+        "logical_api_calls": 0.0,
+        "candidate_recall": 0.0
+      }
+    },
+    "walmart_amazon": {
+      "per_seed": [
+        {
+          "dataset": "walmart_amazon",
+          "precision": 0.6565656565656566,
+          "recall": 0.7222222222222222,
+          "f1": 0.6878306878306878,
+          "accept_fdr": 0.3434343434343434,
+          "reject_fnr": 0.2777777777777778,
+          "seed": 11,
+          "tau_l": 0.2,
+          "tau_h": 0.7000000000000001,
+          "review_rate": 0.0641025641025641,
+          "logical_api_calls": 100,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "walmart_amazon",
+          "precision": 0.6565656565656566,
+          "recall": 0.7222222222222222,
+          "f1": 0.6878306878306878,
+          "accept_fdr": 0.3434343434343434,
+          "reject_fnr": 0.2777777777777778,
+          "seed": 29,
+          "tau_l": 0.2,
+          "tau_h": 0.7000000000000001,
+          "review_rate": 0.0641025641025641,
+          "logical_api_calls": 100,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "walmart_amazon",
+          "precision": 0.6565656565656566,
+          "recall": 0.7222222222222222,
+          "f1": 0.6878306878306878,
+          "accept_fdr": 0.3434343434343434,
+          "reject_fnr": 0.2777777777777778,
+          "seed": 47,
+          "tau_l": 0.2,
+          "tau_h": 0.7000000000000001,
+          "review_rate": 0.0641025641025641,
+          "logical_api_calls": 100,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "walmart_amazon",
+          "precision": 0.6565656565656566,
+          "recall": 0.7222222222222222,
+          "f1": 0.6878306878306878,
+          "accept_fdr": 0.3434343434343434,
+          "reject_fnr": 0.2777777777777778,
+          "seed": 83,
+          "tau_l": 0.2,
+          "tau_h": 0.7000000000000001,
+          "review_rate": 0.0641025641025641,
+          "logical_api_calls": 100,
+          "candidate_recall": 1.0
+        },
+        {
+          "dataset": "walmart_amazon",
+          "precision": 0.6565656565656566,
+          "recall": 0.7222222222222222,
+          "f1": 0.6878306878306878,
+          "accept_fdr": 0.3434343434343434,
+          "reject_fnr": 0.2777777777777778,
+          "seed": 101,
+          "tau_l": 0.2,
+          "tau_h": 0.7000000000000001,
+          "review_rate": 0.0641025641025641,
+          "logical_api_calls": 100,
+          "candidate_recall": 1.0
+        }
+      ],
+      "mean": {
+        "precision": {
+          "mean": 0.6565656565656566,
+          "sample_std": 0.0
+        },
+        "recall": {
+          "mean": 0.7222222222222222,
+          "sample_std": 0.0
+        },
+        "f1": {
+          "mean": 0.6878306878306878,
+          "sample_std": 0.0
+        },
+        "accept_fdr": {
+          "mean": 0.3434343434343434,
+          "sample_std": 0.0
+        },
+        "reject_fnr": {
+          "mean": 0.2777777777777778,
+          "sample_std": 0.0
+        },
+        "review_rate": {
+          "mean": 0.0641025641025641,
+          "sample_std": 0.0
+        },
+        "logical_api_calls": {
+          "mean": 100.0,
+          "sample_std": 0.0
+        },
+        "candidate_recall": {
+          "mean": 1.0,
+          "sample_std": 0.0
+        }
+      },
+      "sample_std": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "accept_fdr": 0.0,
+        "reject_fnr": 0.0,
+        "review_rate": 0.0,
+        "logical_api_calls": 0.0,
+        "candidate_recall": 0.0
+      }
+    }
+  },
+  "mean": {
+    "dblp_acm": {
+      "precision": {
+        "mean": 0.9340659340659341,
+        "sample_std": 0.0
+      },
+      "recall": {
+        "mean": 0.96045197740113,
+        "sample_std": 0.0
+      },
+      "f1": {
+        "mean": 0.9470752089136492,
+        "sample_std": 0.0
+      },
+      "accept_fdr": {
+        "mean": 0.06593406593406594,
+        "sample_std": 0.0
+      },
+      "reject_fnr": {
+        "mean": 0.03954802259887006,
+        "sample_std": 0.0
+      },
+      "review_rate": {
+        "mean": 0.0,
+        "sample_std": 0.0
+      },
+      "logical_api_calls": {
+        "mean": 0.0,
+        "sample_std": 0.0
+      },
+      "candidate_recall": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "paws": {
+      "precision": {
+        "mean": 0.20224000000000003,
+        "sample_std": 3.1031676915590914e-17
+      },
+      "recall": {
+        "mean": 0.9518072289156626,
+        "sample_std": 0.0
+      },
+      "f1": {
+        "mean": 0.3335972552124571,
+        "sample_std": 0.0
+      },
+      "accept_fdr": {
+        "mean": 0.79776,
+        "sample_std": 0.0
+      },
+      "reject_fnr": {
+        "mean": 0.04819277108433735,
+        "sample_std": 0.0
+      },
+      "review_rate": {
+        "mean": 0.20833333333333334,
+        "sample_std": 0.0
+      },
+      "logical_api_calls": {
+        "mean": 3125.0,
+        "sample_std": 0.0
+      },
+      "candidate_recall": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    },
+    "pet": {
+      "precision": {
+        "mean": 0.0,
+        "sample_std": 0.0
+      },
+      "recall": {
+        "mean": 0.0,
+        "sample_std": 0.0
+      },
+      "f1": {
+        "mean": 0.0,
+        "sample_std": 0.0
+      },
+      "accept_fdr": {
+        "mean": 0.0,
+        "sample_std": 0.0
+      },
+      "reject_fnr": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      },
+      "review_rate": {
+        "mean": 0.9463963963963964,
+        "sample_std": 0.0
+      },
+      "logical_api_calls": {
+        "mean": 2101.0,
+        "sample_std": 0.0
+      },
+      "candidate_recall": {
+        "mean": 0.4954954954954955,
+        "sample_std": 0.0
+      }
+    },
+    "walmart_amazon": {
+      "precision": {
+        "mean": 0.6565656565656566,
+        "sample_std": 0.0
+      },
+      "recall": {
+        "mean": 0.7222222222222222,
+        "sample_std": 0.0
+      },
+      "f1": {
+        "mean": 0.6878306878306878,
+        "sample_std": 0.0
+      },
+      "accept_fdr": {
+        "mean": 0.3434343434343434,
+        "sample_std": 0.0
+      },
+      "reject_fnr": {
+        "mean": 0.2777777777777778,
+        "sample_std": 0.0
+      },
+      "review_rate": {
+        "mean": 0.0641025641025641,
+        "sample_std": 0.0
+      },
+      "logical_api_calls": {
+        "mean": 100.0,
+        "sample_std": 0.0
+      },
+      "candidate_recall": {
+        "mean": 1.0,
+        "sample_std": 0.0
+      }
+    }
+  },
+  "sample_std": {
+    "dblp_acm": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 0.0,
+      "review_rate": 0.0,
+      "logical_api_calls": 0.0,
+      "candidate_recall": 0.0
+    },
+    "paws": {
+      "precision": 3.1031676915590914e-17,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 0.0,
+      "review_rate": 0.0,
+      "logical_api_calls": 0.0,
+      "candidate_recall": 0.0
+    },
+    "pet": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 0.0,
+      "review_rate": 0.0,
+      "logical_api_calls": 0.0,
+      "candidate_recall": 0.0
+    },
+    "walmart_amazon": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 0.0,
+      "review_rate": 0.0,
+      "logical_api_calls": 0.0,
+      "candidate_recall": 0.0
+    }
+  },
+  "per_seed": [
+    {
+      "dataset": "dblp_acm",
+      "precision": 0.9340659340659341,
+      "recall": 0.96045197740113,
+      "f1": 0.9470752089136492,
+      "accept_fdr": 0.06593406593406594,
+      "reject_fnr": 0.03954802259887006,
+      "seed": 11,
+      "tau_l": 0.46,
+      "tau_h": 0.51,
+      "review_rate": 0.0,
+      "logical_api_calls": 0,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "precision": 0.9340659340659341,
+      "recall": 0.96045197740113,
+      "f1": 0.9470752089136492,
+      "accept_fdr": 0.06593406593406594,
+      "reject_fnr": 0.03954802259887006,
+      "seed": 29,
+      "tau_l": 0.46,
+      "tau_h": 0.51,
+      "review_rate": 0.0,
+      "logical_api_calls": 0,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "precision": 0.9340659340659341,
+      "recall": 0.96045197740113,
+      "f1": 0.9470752089136492,
+      "accept_fdr": 0.06593406593406594,
+      "reject_fnr": 0.03954802259887006,
+      "seed": 47,
+      "tau_l": 0.46,
+      "tau_h": 0.51,
+      "review_rate": 0.0,
+      "logical_api_calls": 0,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "precision": 0.9340659340659341,
+      "recall": 0.96045197740113,
+      "f1": 0.9470752089136492,
+      "accept_fdr": 0.06593406593406594,
+      "reject_fnr": 0.03954802259887006,
+      "seed": 83,
+      "tau_l": 0.46,
+      "tau_h": 0.51,
+      "review_rate": 0.0,
+      "logical_api_calls": 0,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "dblp_acm",
+      "precision": 0.9340659340659341,
+      "recall": 0.96045197740113,
+      "f1": 0.9470752089136492,
+      "accept_fdr": 0.06593406593406594,
+      "reject_fnr": 0.03954802259887006,
+      "seed": 101,
+      "tau_l": 0.46,
+      "tau_h": 0.51,
+      "review_rate": 0.0,
+      "logical_api_calls": 0,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "paws",
+      "precision": 0.20224,
+      "recall": 0.9518072289156626,
+      "f1": 0.3335972552124571,
+      "accept_fdr": 0.79776,
+      "reject_fnr": 0.04819277108433735,
+      "seed": 11,
+      "tau_l": 0.99,
+      "tau_h": 2.0,
+      "review_rate": 0.20833333333333334,
+      "logical_api_calls": 3125,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "paws",
+      "precision": 0.20224,
+      "recall": 0.9518072289156626,
+      "f1": 0.3335972552124571,
+      "accept_fdr": 0.79776,
+      "reject_fnr": 0.04819277108433735,
+      "seed": 29,
+      "tau_l": 0.99,
+      "tau_h": 2.0,
+      "review_rate": 0.20833333333333334,
+      "logical_api_calls": 3125,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "paws",
+      "precision": 0.20224,
+      "recall": 0.9518072289156626,
+      "f1": 0.3335972552124571,
+      "accept_fdr": 0.79776,
+      "reject_fnr": 0.04819277108433735,
+      "seed": 47,
+      "tau_l": 0.99,
+      "tau_h": 2.0,
+      "review_rate": 0.20833333333333334,
+      "logical_api_calls": 3125,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "paws",
+      "precision": 0.20224,
+      "recall": 0.9518072289156626,
+      "f1": 0.3335972552124571,
+      "accept_fdr": 0.79776,
+      "reject_fnr": 0.04819277108433735,
+      "seed": 83,
+      "tau_l": 0.99,
+      "tau_h": 2.0,
+      "review_rate": 0.20833333333333334,
+      "logical_api_calls": 3125,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "paws",
+      "precision": 0.20224,
+      "recall": 0.9518072289156626,
+      "f1": 0.3335972552124571,
+      "accept_fdr": 0.79776,
+      "reject_fnr": 0.04819277108433735,
+      "seed": 101,
+      "tau_l": 0.99,
+      "tau_h": 2.0,
+      "review_rate": 0.20833333333333334,
+      "logical_api_calls": 3125,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "pet",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 1.0,
+      "seed": 11,
+      "tau_l": 0.1,
+      "tau_h": 2.0,
+      "review_rate": 0.9463963963963964,
+      "logical_api_calls": 2101,
+      "candidate_recall": 0.4954954954954955
+    },
+    {
+      "dataset": "pet",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 1.0,
+      "seed": 29,
+      "tau_l": 0.1,
+      "tau_h": 2.0,
+      "review_rate": 0.9463963963963964,
+      "logical_api_calls": 2101,
+      "candidate_recall": 0.4954954954954955
+    },
+    {
+      "dataset": "pet",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 1.0,
+      "seed": 47,
+      "tau_l": 0.1,
+      "tau_h": 2.0,
+      "review_rate": 0.9463963963963964,
+      "logical_api_calls": 2101,
+      "candidate_recall": 0.4954954954954955
+    },
+    {
+      "dataset": "pet",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 1.0,
+      "seed": 83,
+      "tau_l": 0.1,
+      "tau_h": 2.0,
+      "review_rate": 0.9463963963963964,
+      "logical_api_calls": 2101,
+      "candidate_recall": 0.4954954954954955
+    },
+    {
+      "dataset": "pet",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "accept_fdr": 0.0,
+      "reject_fnr": 1.0,
+      "seed": 101,
+      "tau_l": 0.1,
+      "tau_h": 2.0,
+      "review_rate": 0.9463963963963964,
+      "logical_api_calls": 2101,
+      "candidate_recall": 0.4954954954954955
+    },
+    {
+      "dataset": "walmart_amazon",
+      "precision": 0.6565656565656566,
+      "recall": 0.7222222222222222,
+      "f1": 0.6878306878306878,
+      "accept_fdr": 0.3434343434343434,
+      "reject_fnr": 0.2777777777777778,
+      "seed": 11,
+      "tau_l": 0.2,
+      "tau_h": 0.7000000000000001,
+      "review_rate": 0.0641025641025641,
+      "logical_api_calls": 100,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "precision": 0.6565656565656566,
+      "recall": 0.7222222222222222,
+      "f1": 0.6878306878306878,
+      "accept_fdr": 0.3434343434343434,
+      "reject_fnr": 0.2777777777777778,
+      "seed": 29,
+      "tau_l": 0.2,
+      "tau_h": 0.7000000000000001,
+      "review_rate": 0.0641025641025641,
+      "logical_api_calls": 100,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "precision": 0.6565656565656566,
+      "recall": 0.7222222222222222,
+      "f1": 0.6878306878306878,
+      "accept_fdr": 0.3434343434343434,
+      "reject_fnr": 0.2777777777777778,
+      "seed": 47,
+      "tau_l": 0.2,
+      "tau_h": 0.7000000000000001,
+      "review_rate": 0.0641025641025641,
+      "logical_api_calls": 100,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "precision": 0.6565656565656566,
+      "recall": 0.7222222222222222,
+      "f1": 0.6878306878306878,
+      "accept_fdr": 0.3434343434343434,
+      "reject_fnr": 0.2777777777777778,
+      "seed": 83,
+      "tau_l": 0.2,
+      "tau_h": 0.7000000000000001,
+      "review_rate": 0.0641025641025641,
+      "logical_api_calls": 100,
+      "candidate_recall": 1.0
+    },
+    {
+      "dataset": "walmart_amazon",
+      "precision": 0.6565656565656566,
+      "recall": 0.7222222222222222,
+      "f1": 0.6878306878306878,
+      "accept_fdr": 0.3434343434343434,
+      "reject_fnr": 0.2777777777777778,
+      "seed": 101,
+      "tau_l": 0.2,
+      "tau_h": 0.7000000000000001,
+      "review_rate": 0.0641025641025641,
+      "logical_api_calls": 100,
+      "candidate_recall": 1.0
+    }
+  ],
+  "paired_tests": {},
+  "protocol_note": "No spatial calibrator; raw frozen embeddings, train_platt-only Platt fit, val_route-only empirical (non-LTT) dual thresholds. Review region uses local probability>=0.5 proxy. No API calls."
+}

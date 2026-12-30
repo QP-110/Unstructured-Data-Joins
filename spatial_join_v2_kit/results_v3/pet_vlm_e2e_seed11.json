@@ -1,0 +1,51 @@
+{
+  "experiment": "real_deepseek_vlm_pet_full_review",
+  "provider": "DeepSeek Vision",
+  "model": "deepseek-flash",
+  "dataset": "Oxford-IIIT Pet",
+  "seed": 11,
+  "review_pairs_total": 2115,
+  "review_pairs_scored": 2115,
+  "review_coverage": 1.0,
+  "end_to_end": {
+    "precision": 0.8911917098445595,
+    "recall": 0.7413793103448276,
+    "f1": 0.8094117647058824,
+    "tp": 688,
+    "fp": 84,
+    "fn": 240
+  },
+  "total_tokens": 3149717,
+  "actual_api_calls": 5304,
+  "valid_unique_predictions": 2115,
+  "total_elapsed_wall_seconds": 2686.0271298885345,
+  "ledger_path": "real_udf_calls_deepseek_vlm_pet_seed11.jsonl",
+  "ledger_sha256": "fa8f7f6b817a17ac78e4bd79f2bf58650dbcfa7b594834b4788c751fbd2a8056",
+  "cost_usd": null,
+  "cost_note": "not computed because model-specific image-token price was not configured; usage token totals are reported from API response",
+  "complete": true,
+  "mean": {
+    "end_to_end_f1": 0.8094117647058824,
+    "review_coverage": 1.0
+  },
+  "sample_std": {
+    "end_to_end_f1": 0.0,
+    "review_coverage": 0.0
+  },
+  "per_seed": [
+    {
+      "seed": 11,
+      "end_to_end": {
+        "precision": 0.8911917098445595,
+        "recall": 0.7413793103448276,
+        "f1": 0.8094117647058824,
+        "tp": 688,
+        "fp": 84,
+        "fn": 240
+      },
+      "review_coverage": 1.0
+    }
+  ],
+  "paired_tests": {},
+  "protocol_note": "100% of the selected seed 11 Review candidate pairs were submitted to the vision model; automatic routes use the local p>=0.5 proxy. Pair-key append-only cache prevents repeat calls."
+}
